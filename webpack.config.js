@@ -1,16 +1,24 @@
-var CopyWebpackPlugin = require('copy-webpack-plugin');
-var path = require('path');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
+const path = require('path');
 
 module.exports = function (env) {
   env = env || {};
 
-  var config = {
+  const isRelease = Boolean(env.release || env.website);
+
+  const config = {
     entry: './main.js',
     output: {
       library: 'sculptgl',
       libraryTarget: 'umd',
+      // NOTE: `app/` also holds hand-written resources (css/, resources/,
+      // worker/), so webpack must never clean this directory.
       path: path.resolve(__dirname, 'app'),
-      filename: 'sculptgl.js'
+      filename: 'sculptgl.js',
+      // webpack < 5.54 defaulted to md4, which OpenSSL 3 (Node >= 17)
+      // refuses: ERR_OSSL_EVP_UNSUPPORTED. xxhash64 is built in since
+      // webpack 5.54 and keeps the build working on modern Node.
+      hashFunction: 'xxhash64'
     },
     resolve: {
       modules: [
@@ -21,16 +29,20 @@ module.exports = function (env) {
     },
     module: {
       rules: [{
+        // webpack 5 native replacement for the deprecated raw-loader.
         test: /\.glsl$/,
-        loader: 'raw-loader'
+        type: 'asset/source'
       }]
     },
     plugins: []
   };
 
-  config.mode = (env.release || env.website) ? 'production' : 'development';
+  config.mode = isRelease ? 'production' : 'development';
+  if (!isRelease) {
+    config.devtool = 'eval-cheap-module-source-map';
+  }
 
-  var indexFile;
+  let indexFile;
   if (env.release) {
     indexFile = 'tools/index.release.html';
   } else if (env.website) {
@@ -43,7 +55,7 @@ module.exports = function (env) {
     patterns: [
       { from: 'tools/authSuccess.html', to: 'authSuccess.html' },
       { from: indexFile, to: 'index.html' }
-    ],
+    ]
   }));
 
   if (env.release) {

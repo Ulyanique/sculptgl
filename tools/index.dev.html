@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang='en'>
 
 <head>
@@ -20,7 +20,9 @@
     hostname: 'sketchfab.com',
     client_id: 'OWoAmrd1QCS9wB54Ly17rMl2i5AHGvDNfmN4pEUH',
     // doesn't work in localhost? (https?)
-    redirect_uri: window.location.href + 'authSuccess.html'
+    // NOTE: `location.href + 'authSuccess.html'` broke when the page URL
+    // had no trailing slash or carried a query/hash; resolve it properly.
+    redirect_uri: new URL('authSuccess.html', window.location.href).href
   };
 
   window.addEventListener('load', function () {

@@ -1,7 +1,13 @@
 .DS_Store
+# Canonical lockfile is package-lock.json (npm). The other two lockfiles
+# drifted out of sync with package.json, so they are no longer committed;
+# ignore them locally so they do not creep back in.
 yarn.lock
+pnpm-lock.yaml
 app/sculptgl.js
+app/sculptgl.js.LICENSE.txt
 app/index.html
+app/authSuccess.html
 standalone/*
 cache/*
 node_modules
