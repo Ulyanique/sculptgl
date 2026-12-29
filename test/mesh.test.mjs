@@ -378,3 +378,104 @@ describe('Mesh draw arrays', () => {
     assert.strictEqual(mesh.getNormalsDrawArrays(), mesh.getNormals());
   });
 });
+
+describe('Mesh edges and wireframe', () => {
+  const fakeGl = {
+    ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, STATIC_DRAW: 3, DYNAMIC_DRAW: 4, TRIANGLES: 5,
+    createBuffer: () => ({})
+  };
+  const loadWireMesh = (obj, useDrawArrays) => {
+    const mesh = loadMesh(obj);
+    mesh.setRenderData(new RenderData(fakeGl));
+    mesh.setUseDrawArrays(useDrawArrays);
+    return mesh;
+  };
+
+  const pt = (arr, off) => [arr[off], arr[off + 1], arr[off + 2]].map((x) => x.toFixed(4)).join(',');
+  const pairKey = (pa, pb) => (pa < pb ? `${pa}|${pb}` : `${pb}|${pa}`);
+  // Unordered position pairs of every face boundary edge (quads: 4 edges).
+  const edgeSetFromFaces = (mesh) => {
+    const verts = mesh.getVertices();
+    const faces = mesh.getFaces();
+    const P = (vi) => pt(verts, vi * 3);
+    const out = new Set();
+    for (let f = 0; f < mesh.getNbFaces(); f += 1) {
+      const a = faces[f * 4]; const b = faces[f * 4 + 1]; const c = faces[f * 4 + 2]; const d = faces[f * 4 + 3];
+      out.add(pairKey(P(a), P(b)));
+      out.add(pairKey(P(b), P(c)));
+      out.add(pairKey(P(c), d === 0xffffffff ? P(a) : P(d)));
+      if (d !== 0xffffffff) out.add(pairKey(P(d), P(a)));
+    }
+    return [...out].sort();
+  };
+  // Position-pair keys for an index-pair buffer over a position array.
+  const wireframePairs = (indices, positions) => {
+    const out = [];
+    for (let i = 0; i < indices.length; i += 2) {
+      out.push(pairKey(pt(positions, indices[i] * 3), pt(positions, indices[i + 1] * 3)));
+    }
+    return out.sort();
+  };
+
+  it('closed meshes: every edge is shared by exactly 2 faces', () => {
+    const tetra = loadMesh(tetraOBJ);
+    assert.equal(tetra.getNbEdges(), 6);
+    assert.deepEqual([...tetra.getEdges()], [2, 2, 2, 2, 2, 2]);
+
+    const cube = loadMesh(cubeOBJ);
+    assert.equal(cube.getNbEdges(), 12);
+    assert.ok([...cube.getEdges()].every((n) => n === 2));
+  });
+
+  it('open mesh: boundary edges have count 1, interior edges count 2', () => {
+    const openTetra = [
+      'v 0 0 0', 'v 1 0 0', 'v 0 1 0', 'v 0 0 1',
+      'f 1 2 3', 'f 1 2 4', 'f 1 3 4' // face (2,3,4) missing
+    ].join('\n');
+    const mesh = loadMesh(openTetra);
+    assert.equal(mesh.getNbEdges(), 6);
+    assert.deepEqual([...mesh.getEdges()].sort((a, b) => a - b), [1, 1, 1, 2, 2, 2]);
+  });
+
+  it('faceEdges slots agree with the edge incidence counts', () => {
+    const mesh = loadMesh(cubeOBJ);
+    const feAr = mesh.getFaceEdges();
+    const counts = new Array(mesh.getNbEdges()).fill(0);
+    for (let f = 0; f < mesh.getNbFaces(); f += 1) {
+      for (let s = 0; s < 3; s += 1) counts[feAr[f * 4 + s]] += 1;
+      const slot3 = feAr[f * 4 + 3];
+      if (mesh.getFaces()[f * 4 + 3] === 0xffffffff) {
+        assert.equal(slot3, 0xffffffff, 'triangle faces mark the 4th edge slot unused');
+      } else {
+        counts[slot3] += 1;
+      }
+    }
+    assert.deepEqual(counts, [...mesh.getEdges()]);
+  });
+
+  it('getWireframe (indexed mode) lists each mesh edge exactly once', () => {
+    const mesh = loadWireMesh(cubeOBJ, false);
+    const wf = mesh.getWireframe();
+    assert.equal(wf.length, mesh.getNbEdges() * 2);
+    assert.deepEqual(wireframePairs(wf, mesh.getVertices()), edgeSetFromFaces(mesh));
+    assert.strictEqual(mesh.getWireframe(), wf, 'second call returns the cached array');
+  });
+
+  it('getWireframe (draw-arrays mode) indexes the soup and covers the same edges', () => {
+    const mesh = loadWireMesh(cubeOBJ, true);
+    mesh.updateDrawArrays();
+    const wf = mesh.getWireframe();
+    assert.equal(wf.length, mesh.getNbEdges() * 2);
+    assert.deepEqual(wireframePairs(wf, mesh.getVerticesDrawArrays()), edgeSetFromFaces(mesh));
+    assert.strictEqual(mesh.getWireframe(), wf, 'second call returns the cached array');
+  });
+
+  it('wireframe of an open mesh includes the boundary edges', () => {
+    const openTetra = [
+      'v 0 0 0', 'v 1 0 0', 'v 0 1 0', 'v 0 0 1',
+      'f 1 2 3', 'f 1 2 4', 'f 1 3 4'
+    ].join('\n');
+    const mesh = loadWireMesh(openTetra, false);
+    assert.deepEqual(wireframePairs(mesh.getWireframe(), mesh.getVertices()), edgeSetFromFaces(mesh));
+  });
+});

@@ -51,7 +51,7 @@ UV; см. `ShaderLib`.
 
 ## Модель меша (ядро)
 
-`src/mesh/Mesh.js` — **фасад** (1381 строк после декомпозиции):
+`src/mesh/Mesh.js` — **фасад** (1207 строк после декомпозиции):
 публичный API меша, делегирующий в данные и подсистемы. Данные лежат
 в трёх контейнерах:
 
@@ -92,9 +92,12 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   `intersectSphere`), балансировка листьев.
 - `src/mesh/MeshDrawArrays.js` — неиндексированные (soup) буферы атрибутов
   для рендера: позиции/нормали/цвета/материалы и UV по треугольникам.
+- `src/mesh/MeshWireframe.js` — рёбра меша (`initEdges`: face→edge id и
+  счётчики инцидентности) и индексные буферы wireframe в обоих режимах
+  (indexed и draw-arrays) с кешем по длине.
 
 Остающиеся кластеры в `Mesh.js` (кандидаты в том же стиле, по порядку):
-wireframe, UV-импорт. Правило декомпозиции:
+дубликаты вершин (flat shading/UV), UV-импорт. Правило декомпозиции:
 **сначала характеристические тесты на публичный API, потом дословный
 перенос, делегирующие методы, проверка в браузере.** Грабли переноса:
 мигрируют не только `this.`-доступы, но и голый `this` как аргумент
@@ -176,7 +179,7 @@ unit-тестом.
 | `i18n.test.mjs` | паритет ключей локалей + использование `TR()` |
 | `gestures.test.mjs` | `misc/TouchGestures` (12 кейсов) |
 | `picking.test.mjs` | `Picking.intersectionRayMesh`, ленивые альфы |
-| `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр |
+| `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр, DA-буферы, рёбра/wireframe |
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
 | `envmap.test.mjs` | `tools/gen-envmap`: HDR-парсер, LogLuv, SH, атлас |
 
