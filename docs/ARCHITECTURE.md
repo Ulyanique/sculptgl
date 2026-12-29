@@ -64,7 +64,9 @@ UV; см. `ShaderLib`.
 `dynamic/MeshDynamic.js` (динамическая топология; адаптивная
 децимация разложена на `Decimation.js` (драйвер) + `DecimationCollapse.js`
 (коллапс/флип рёбер) + `DecimationDelete.js` (компакция) +
-`DecimationData.js` (синглтон DecData), сабдивизия — `dynamic/Subdivision.js`), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
+`DecimationData.js` (синглтон DecData); сабдивизия разложена аналогично:
+`Subdivision.js` (драйвер) + `SubdivisionSplit.js` (детект/сплит рёбер) +
+`SubdivisionFill.js` (заделка трещин) + `SubdivisionData.js` (синглтон SubData)), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
 `Multimesh.js` управляет стопкой мешей).
 
 Инициализация (`mesh.init()`):
@@ -190,6 +192,7 @@ unit-тестом.
 | `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр, DA-буферы, рёбра/wireframe, дубликаты UV-швов, UV-импорт |
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
 | `decimation.test.mjs` | адаптивная децимация: инварианты коллапса, гарды detail/mask/falloff |
+| `subdivision.test.mjs` | динамическая сабдивизия: манифолдность сплитов, линейные мидпоинты, гарды |
 | `envmap.test.mjs` | `tools/gen-envmap`: HDR-парсер, LogLuv, SH, атлас |
 
 E2E: `e2e/app.spec.mjs` (Playwright: загрузка, WebGL2, рендер,
@@ -204,6 +207,6 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 (588), `math3d/Camera.js` (581), `editing/Reversion.js` (580),
 `math3d/Picking.js` (524), `SculptGL.js` (461). Decimation (502)
 уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
-Приоритет — по риску изменений, а не только размеру: сначала
-алгоритмические кластеры с тестами (динамическая Subdivision, Gizmo),
-потом ввод/камера.
+Динамическая Subdivision (465) — так же: драйвер 147 + Split 241 +
+Fill 108 + Data 21. Приоритет — по риску изменений, а не только размеру:
+сначала алгоритмические кластеры с тестами (Gizmo), потом ввод/камера.
