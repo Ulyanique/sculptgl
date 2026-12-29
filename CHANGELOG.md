@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 140 tests.
+  manifold sphere, Euler = 2). Suite total: 155 tests.
 
 ### Added
 
@@ -99,6 +99,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `PickingSphere.js`, `PickingAlphaSample.js`, `PickingAlphas.js`);
   picking tests extended to sphere selection, normals, mouse
   intersection and alpha sampling.
+- `Gizmo.js` decomposed (775 → facade plus `GizmoData.js`,
+  `GizmoBuild.js`, `GizmoFrames.js`, `GizmoEdit.js`); covered by new
+  characterization tests (`test/gizmo.test.mjs`) including drag
+  sessions for translate/rotate/scale/plane.
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer
