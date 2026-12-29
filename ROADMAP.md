@@ -36,8 +36,9 @@
 - [ ] Разделить `src/mesh/Mesh.js` — начато: выделены `MeshNeighborhood`
       (кольца/нормали), `VertexCacheOptimize` (Tipsy) и `MeshOctree`
       (октаэдр), `MeshDrawArrays` (DA-буферы), `MeshWireframe`
-      (рёбра/wireframe) и `MeshDuplicates` (UV-дубликаты),
-      2347→1130 строк. Осталось: UV-импорт.
+      (рёбра/wireframe), `MeshDuplicates` (UV-дубликаты) и
+      `MeshTexCoords` (UV-импорт), 2347→1019 строк. Mesh — преимущественно
+      фасад; дальше: Gizmo/Subdivision/Decimation с тестами.
 - [ ] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
       почистить или завести issues.
 - [ ] По мере касания файлов ужесточать ESLint в `src/` (сейчас warn-only).
@@ -59,7 +60,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 104 теста), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 109 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -70,6 +71,7 @@
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
 - [x] Декомпозиция Mesh.js: `MeshNeighborhood`, `VertexCacheOptimize`,
-      `MeshOctree`, `MeshDrawArrays`, `MeshWireframe` и `MeshDuplicates`
-      выделены под характеристическими тестами.
+      `MeshOctree`, `MeshDrawArrays`, `MeshWireframe`, `MeshDuplicates`
+      и `MeshTexCoords` выделены под характеристическими тестами
+      (2347 → 1019 строк, Mesh стал фасадом).
 - [x] Полная документация: `docs/ARCHITECTURE.md` + `CONTRIBUTING.md`.

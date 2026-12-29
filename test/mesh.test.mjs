@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import ImportOBJ from '../src/files/ImportOBJ.js';
 import RenderData from '../src/mesh/RenderData.js';
+import MeshStatic from '../src/mesh/meshStatic/MeshStatic.js';
 import Enums from '../src/misc/Enums.js';
 
 const tetraOBJ = [
@@ -588,5 +589,73 @@ describe('Mesh duplicate vertices (UV seams)', () => {
     noUv.updateDuplicateGeometry(); // hasUV() false: early return, no throw
     noUv.updateDuplicateColorsAndMaterials();
     assert.deepEqual([...noUv.getVertices()], before);
+  });
+});
+
+describe('Mesh UV import (initTexCoordsDataFromOBJData)', () => {
+  const TRI = 0xffffffff;
+  // Uninitialized mesh with raw arrays set — the method under test only
+  // needs faces + the OBJ-side UV arrays (same as ImportOBJ drives it).
+  const rawMesh = (faces) => {
+    const mesh = new MeshStatic();
+    mesh.setVertices(new Float32Array(12)); // 4 verts, positions irrelevant here
+    mesh.setFaces(new Uint32Array(faces));
+    return mesh;
+  };
+  const UVS = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1, 0.5, 0.5, 0.6, 0.6]); // 6 uv pairs
+
+  const round4 = (arr) => [...arr].map((x) => +x.toFixed(4));
+
+  it('seams: first-seen UV stays on the original, repeats get appended slots', () => {
+    const mesh = rawMesh([0, 1, 2, TRI, 0, 2, 3, TRI]);
+    mesh.initTexCoordsDataFromOBJData(UVS, new Uint32Array([0, 1, 2, TRI, 3, 4, 5, TRI]));
+    // texcoords: originals (first-seen) then duplicates for v0 (uv3) and v2 (uv4)
+    assert.deepEqual(round4(mesh.getTexCoords()),
+      [0, 0, 1, 0, 1, 1, 0.6, 0.6, 0, 1, 0.5, 0.5]);
+    // duplicate start/count per original vertex
+    assert.deepEqual([...mesh.getVerticesDuplicateStartCount()],
+      [4, 1, 0, 0, 5, 1, 0, 0]);
+    // facesTexCoord remaps seam slots to the duplicates; faces untouched
+    assert.deepEqual([...mesh.getFacesTexCoord()], [0, 1, 2, TRI, 4, 5, 3, TRI]);
+    assert.deepEqual([...mesh.getFaces()], [0, 1, 2, TRI, 0, 2, 3, TRI]);
+    assert.ok(mesh.hasUV());
+  });
+
+  it('consistent UVs: no duplicates, facesTexCoord mirrors faces', () => {
+    const mesh = rawMesh([0, 1, 2, TRI, 0, 2, 3, TRI]);
+    mesh.initTexCoordsDataFromOBJData(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]),
+      new Uint32Array([0, 1, 2, TRI, 0, 2, 3, TRI]));
+    assert.equal(mesh.getTexCoords().length, 8);
+    assert.deepEqual([...mesh.getFacesTexCoord()], [0, 1, 2, TRI, 0, 2, 3, TRI]);
+    assert.deepEqual([...mesh.getVerticesDuplicateStartCount()], [0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('the same extra UV reused on a vertex yields a single duplicate slot', () => {
+    const mesh = rawMesh([0, 1, 2, TRI, 0, 2, 3, TRI, 0, 3, 1, TRI]);
+    const uvf = new Uint32Array([0, 1, 2, TRI, 5, 2, 3, TRI, 5, 3, 1, TRI]); // v0: uv0, then uv5 twice
+    mesh.initTexCoordsDataFromOBJData(UVS, uvf);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    assert.equal(sc[1], 1, 'one duplicate for v0');
+    assert.deepEqual(round4(mesh.getTexCoords()).slice(8), [0.6, 0.6]); // uv5 slot
+    const ft = mesh.getFacesTexCoord();
+    assert.equal(ft[4], ft[8], 'both seam faces reference the same duplicate');
+  });
+
+  it('out-of-range UV indices are repaired in-place to the vertex id (caller array mutated)', () => {
+    const mesh = rawMesh([0, 1, 2, TRI, 0, 2, 3, TRI]);
+    const uvf = new Uint32Array([0, 99, 2, TRI, 0, 2, 3, TRI]); // 99 >= nbUV (6)
+    mesh.initTexCoordsDataFromOBJData(UVS, uvf);
+    assert.equal(uvf[1], 1, 'integrity fix writes back into the caller array');
+    // v1 falls back to uv index 1 == (1, 0); every vertex appears, so no
+    // slot depends on the shared temp buffer's leftover contents.
+    assert.deepEqual(round4(mesh.getTexCoords()), [0, 0, 1, 0, 1, 1, 0, 1]);
+    assert.deepEqual([...mesh.getFacesTexCoord()], [0, 1, 2, TRI, 0, 2, 3, TRI]);
+  });
+
+  it('length mismatch between faces and facesUV is a silent no-op', () => {
+    const mesh = rawMesh([0, 1, 2, TRI, 0, 2, 3, TRI]);
+    mesh.initTexCoordsDataFromOBJData(UVS, new Uint32Array([0, 1, 2, TRI])); // too short
+    assert.equal(mesh.hasUV(), false);
+    assert.equal(mesh.getVerticesDuplicateStartCount(), null);
   });
 });

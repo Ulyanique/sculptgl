@@ -141,12 +141,12 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P2 — поддерживаемость кода
 
-13. **`src/mesh/Mesh.js` — декомпозиция начата** (2347 → 1130 строк):
+13. **`src/mesh/Mesh.js` — декомпозиция начата** (2347 → 1019 строк):
     выделены `MeshNeighborhood.js` (кольца/нормали/расширения) и
-    `VertexCacheOptimize.js` (Tipsy) и `MeshOctree.js` (октаэдр) и `MeshDrawArrays.js` (DA-буферы) и `MeshWireframe.js` (рёбра) и `MeshDuplicates.js` (дубликаты) под
+    `VertexCacheOptimize.js` (Tipsy) и `MeshOctree.js` (октаэдр) и `MeshDrawArrays.js` (DA-буферы) и `MeshWireframe.js` (рёбра) и `MeshDuplicates.js` (дубликаты) и `MeshTexCoords.js` (UV-импорт) под
     характеристическими тестами
     (`test/mesh.test.mjs`); методы Mesh делегируют, API не изменился.
-    Осталось: UV-импорт.
+    Mesh.js — преимущественно фасад; дальше Gizmo/Subdivision/Decimation.
     Данные уже разделены на `MeshData`/`RenderData`/`TransformData`.
 14. ~~**`src/misc/Polyfill.js`**~~ ✅ удалён вместе с импортом в `SculptGL.js`:
     шам-`Map`, `typed array slice`, `endsWith` и вендорный rAF не нужны
