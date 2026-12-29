@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 178 tests.
+  manifold sphere, Euler = 2). Suite total: 185 tests.
 
 ### Added
 
@@ -109,6 +109,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   keeps facade dispatch for every sibling call (including the timer
   delay and `.bind(this)` sites) so instance overrides behave as
   before.
+- `Reversion.js` decomposed (580 → 41-line driver plus
+  `ReversionTagging.js`, `ReversionTopology.js`, `ReversionData.js`);
+  covered by new characterization tests (`test/reversion.test.mjs`).
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer

@@ -61,7 +61,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 178 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 185 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -71,6 +71,9 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
+- [x] Декомпозиция Reversion.js (580 → драйвер 41 + Topology 239 +
+      Data 174 + Tagging 171) под тестами (`test/reversion.test.mjs`):
+      round-trip через настоящий MeshResolution.
 - [x] Декомпозиция Camera.js (581 → фасад 329 + CameraMatrices 145 +
       CameraControl 140 + CameraAnim 127 + CameraData 47) под тестами
       (`test/camera.test.mjs`, 23 теста): матрицы, project/unproject,
