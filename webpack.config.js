@@ -24,8 +24,19 @@ module.exports = function (env) {
       modules: [
         path.join(__dirname, 'src'),
         path.join(__dirname, 'lib'),
+        // yagui's sources import bare specifiers ('containers/...',
+        // 'widgets/...', 'GuiMain') resolved against its own src/ tree.
+        path.join(__dirname, 'lib/yagui'),
         path.join(__dirname, 'node_modules')
-      ]
+      ],
+      alias: {
+        // Bundle the vendored yagui sources (lib/yagui/, upstream src/)
+        // instead of the yagui npm prebuild: the prebuild wraps its
+        // modules in eval(), which the pages' CSP (script-src 'self',
+        // no 'unsafe-eval') would block. The vendored copy also carries
+        // one CSP patch in containers/Topbar.js (see there).
+        yagui: path.join(__dirname, 'lib/yagui/yagui.js')
+      }
     },
     module: {
       rules: [{
@@ -39,7 +50,9 @@ module.exports = function (env) {
 
   config.mode = isRelease ? 'production' : 'development';
   if (!isRelease) {
-    config.devtool = 'eval-cheap-module-source-map';
+    // NOTE: no eval() devtool — the pages ship a CSP without
+    // 'unsafe-eval', which would block eval()-based source maps.
+    config.devtool = 'cheap-module-source-map';
   }
 
   let indexFile;
@@ -54,6 +67,7 @@ module.exports = function (env) {
   config.plugins.push(new CopyWebpackPlugin({
     patterns: [
       { from: 'tools/authSuccess.html', to: 'authSuccess.html' },
+      { from: 'tools/boot.js', to: 'boot.js' },
       { from: indexFile, to: 'index.html' }
     ]
   }));

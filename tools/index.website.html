@@ -3,6 +3,7 @@
 
 <head>
   <meta charset='utf-8' />
+  <meta http-equiv='Content-Security-Policy' content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com; connect-src 'self' https://api.sketchfab.com https://i.materialise.com https://www.google-analytics.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name='description' content='SculptGL is a small sculpting application powered by JavaScript and webGL.'>
   <meta name='author' content='stéphane GINIER'>
   <meta name='mobile-web-app-capable' content='yes'>
@@ -15,36 +16,15 @@
   <link rel='stylesheet' type='text/css' href='css/yagui.css' />
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-FPR5XYHC13"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-FPR5XYHC13');
-  </script>
-
-  <script>
-  'use strict';
-
-  window.sketchfabOAuth2Config = {
-    hostname: 'sketchfab.com',
-    client_id: 'OWoAmrd1QCS9wB54Ly17rMl2i5AHGvDNfmN4pEUH',
-    redirect_uri: 'https://stephaneginier.com/sculptgl/authSuccess.html'
-  };
-  
-  window.addEventListener('load', function () {
-    var app = new window.SculptGL();
-    app.start();
-  });
-  </script>
+  <script src='boot.js'></script>
 </head>
 
-<body oncontextmenu='return false;'>
-  <input type='file' id='fileopen' multiple style='display: none' />
-  <input type='file' id='backgroundopen' style='display: none' />
-  <input type='file' id='alphaopen' style='display: none' />
-  <input type='file' id='textureopen' style='display: none' />
-  <input type='file' id='matcapopen' style='display: none' />
+<body>
+  <input type='file' id='fileopen' multiple class='sg-hidden-input' />
+  <input type='file' id='backgroundopen' class='sg-hidden-input' />
+  <input type='file' id='alphaopen' class='sg-hidden-input' />
+  <input type='file' id='textureopen' class='sg-hidden-input' />
+  <input type='file' id='matcapopen' class='sg-hidden-input' />
 
   <div id='viewport'>
     <canvas id='canvas' aria-label='SculptGL 3D sculpting viewport' role='application'></canvas>

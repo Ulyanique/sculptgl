@@ -8,6 +8,7 @@ app/sculptgl.js
 app/sculptgl.js.LICENSE.txt
 app/index.html
 app/authSuccess.html
+app/boot.js
 standalone/*
 cache/*
 node_modules

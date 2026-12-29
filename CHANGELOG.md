@@ -28,6 +28,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `browserslist` target for `@babel/preset-env` (release bundle −18%).
 - This changelog.
 
+### Added
+
+- Content-Security-Policy (`<meta>`) on all pages: `script-src 'self'`,
+  `style-src`/`font-src` only Google Fonts, `connect-src` limited to
+  Sketchfab/Materialise APIs (plus Google Analytics on the website build).
+  The inline boot script moved to `tools/boot.js`; inline event handlers
+  and styles removed. Verified in headless Chromium for both dev and
+  release builds: zero console errors, rendering/GUI/paint unaffected.
+
 ### Changed
 
 - Migrated rendering from WebGL1 to **WebGL2** (GLSL ES 3.00): all shaders
@@ -38,6 +47,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Chromium (SwiftShader): default render is pixel-identical to the WebGL1
   build; PBR/Normal/UV/Matcap materials, env backgrounds, paint stroke and
   wireframe mode all compile and render with no GL warnings.
+
+- `yagui` is now vendored from its npm sources (`lib/yagui/`) instead of
+  the prebuilt `build/yagui.js`, whose modules are wrapped in `eval()` —
+  blocked by the new CSP. One-line CSP patch in `containers/Topbar.js`
+  (property handler instead of an inline `onclick` attribute). The
+  `yagui` npm dependency was removed; release bundle shrank 444→430 KiB.
+- Dev webpack devtool switched from `eval-cheap-module-source-map` to
+  `cheap-module-source-map` (external maps; CSP forbids `eval`).
 
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.

@@ -151,8 +151,14 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 17. A11y: `aria-label` на canvas, видимый фокус, подсказка горячих клавиш
     (сейчас шорткаты видны только в тултипах GUI), поддержка `prefers-reduced-motion` для turntable.
-18. CSP-заголовки для хостинга + SRI/локальная копия Google Fonts
-    (сейчас шрифт тянется с fonts.googleapis.com — офлайн/privacy минус).
+18. ~~CSP~~ ✅ `<meta>`-политика на всех страницах (`script-src 'self'`,
+    шрифты — только Google Fonts, connect — только Sketchfab/Materialise API
+    (+ Google Analytics на website-сборке)). Boot-скрипт вынесен в
+    `tools/boot.js`, инлайн-обработчики/стили убраны, `yagui` вендорнут
+    из исходников (пребилд использовал `eval()` — CSP его блокировал).
+    Проверено в headless Chromium: dev и release без ошибок консоли.
+    Осталось опционально: заголовки CSP на хостинге в дополнение к meta
+    и локальная копия Google Fonts (SRI для локального бандла не нужен).
 19. ~~Парсеры импортов едят недоверенные файлы~~ ✅ malformed-тесты добавлены —
     и нашли реальные краши: STL падал на буферах <84 байт, PLY — на пустых/
     мусоре/без end_header/без xyz; все починены гардами. Лимиты размеров

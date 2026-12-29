@@ -17,7 +17,7 @@ const browserGlobals = readonly([
   'Uint8Array', 'Uint16Array', 'Uint32Array', 'Int8Array', 'Int16Array',
   'Int32Array', 'Float32Array', 'Float64Array', 'Uint8ClampedArray',
   'ArrayBuffer', 'DataView', 'TextDecoder', 'TextEncoder', 'URL',
-  'HTMLCanvasElement', 'WebGLRenderingContext'
+  'HTMLCanvasElement', 'WebGLRenderingContext', 'Date'
 ]);
 
 const nodeGlobals = readonly([
@@ -68,6 +68,22 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: nodeGlobals
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'error',
+      eqeqeq: 'error',
+      'no-var': 'error',
+      'prefer-const': 'error'
+    }
+  },
+  {
+    // Browser boot script shipped next to index.html (not bundled).
+    files: ['tools/boot.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: browserGlobals
     },
     rules: {
       'no-undef': 'error',

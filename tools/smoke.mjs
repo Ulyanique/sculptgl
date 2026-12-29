@@ -19,7 +19,7 @@ const check = (label, ok) => {
   if (!ok) failures += 1;
 };
 
-for (const name of ['index.html', 'sculptgl.js', 'authSuccess.html']) {
+for (const name of ['index.html', 'sculptgl.js', 'boot.js', 'authSuccess.html']) {
   check(`${name} exists in app/`, existsSync(join(appDir, name)));
 }
 
@@ -29,6 +29,8 @@ if (failures === 0) {
   const bundleSize = statSync(join(appDir, 'sculptgl.js')).size;
 
   check('index.html loads sculptgl.js', html.includes('sculptgl.js'));
+  check('index.html loads boot.js', html.includes('boot.js'));
+  check('index.html declares a Content-Security-Policy', html.includes('Content-Security-Policy'));
   // Production builds minify the HTML and strip attribute quotes (id=canvas).
   check('index.html provides the #canvas element', /id=["']?canvas["'\s>]/.test(html));
   check('index.html provides the #fileopen input', html.includes('fileopen'));

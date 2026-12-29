@@ -485,3 +485,8 @@ body {
   padding-bottom: 5px;
   margin: 10px 0 10px 0;
 }
+
+/* Hidden file inputs used to trigger native pickers (see index templates). */
+.sg-hidden-input {
+  display: none;
+}
