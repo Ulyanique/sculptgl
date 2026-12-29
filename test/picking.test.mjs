@@ -111,3 +111,144 @@ describe('Picking lazy alphas', () => {
     delete Picking.ALPHAS_NAMES[LAZY_NAME];
   });
 });
+
+// --- characterization for the Picking decomposition (ray/sphere/alphas) ---
+
+const hitPicking = (mesh) => {
+  const picking = new Picking(fakeMain, false);
+  assert.equal(picking.intersectionRayMesh(mesh, [0.1, 0.1, 5], [0.1, 0.1, -5]), true);
+  return picking;
+};
+const posSet = (mesh, ids) => {
+  const v = mesh.getVertices();
+  return [...ids]
+    .map((id) => [0, 1, 2].map((i) => Math.round(v[id * 3 + i] * 1000) / 1000).join(','))
+    .sort();
+};
+const ALL_VERTS = ['0,0,0', '0,0,1', '0,1,0', '1,0,0'];
+
+describe('Picking.pickVerticesInSphere', () => {
+  it('collects vertices strictly inside radius2 of the intersection point', () => {
+    const mesh = tetra();
+    const picking = hitPicking(mesh); // inter (0.1, 0.1, 0.8)
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphere(0.059)), []);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphere(0.061)), ['0,0,1']);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphere(1.0)), ['0,0,0', '0,0,1']);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphere(2.0)), ALL_VERTS);
+  });
+
+  it('stores the result for getPickedVertices()', () => {
+    const mesh = tetra();
+    const picking = hitPicking(mesh);
+    const ids = picking.pickVerticesInSphere(2.0);
+    assert.equal(picking.getPickedVertices(), ids);
+  });
+});
+
+describe('Picking.pickVerticesInSphereTopological', () => {
+  it('flood-fills from the picked face, respecting the radius', () => {
+    const mesh = tetra();
+    const picking = hitPicking(mesh);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphereTopological(0.01)), []);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphereTopological(0.1)), ['0,0,1']);
+    assert.deepEqual(posSet(mesh, picking.pickVerticesInSphereTopological(10)), ALL_VERTS);
+  });
+});
+
+describe('Picking.computePickedNormal', () => {
+  it('returns the inverse-distance blend of picked-face vertex normals, normalized', () => {
+    const mesh = tetra();
+    const picking = hitPicking(mesh);
+    const n = picking.computePickedNormal();
+    assert.ok(Math.abs(n[0] - 0.819751064406687) < 1e-6, `nx=${n[0]}`);
+    assert.ok(Math.abs(n[1] - 0.0637156840837861) < 1e-6, `ny=${n[1]}`);
+    assert.ok(Math.abs(n[2] - 0.5691647424128087) < 1e-6, `nz=${n[2]}`);
+    assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-9);
+  });
+
+  it('is a no-op before any pick', () => {
+    const picking = new Picking(fakeMain, false);
+    assert.equal(picking.computePickedNormal(), undefined);
+    assert.deepEqual(picking.getPickedNormal(), [0, 0, 0]);
+  });
+});
+
+describe('Picking alpha registry', () => {
+  it('addAlpha dedups names and computes ratios', () => {
+    const tex = new Uint8Array(10);
+    const a = Picking.addAlpha(tex, 200, 100, 'pickTestAlpha');
+    assert.equal(a._name, 'pickTestAlpha');
+    assert.equal(a._ratioX, 2);
+    assert.equal(a._ratioY, 1);
+    assert.equal(a._ratioMax, 2);
+    const b = Picking.addAlpha(tex, 200, 100, 'pickTestAlpha');
+    assert.equal(b._name, 'pickTestAlpha1');
+    delete Picking.ALPHAS[a._name]; delete Picking.ALPHAS_NAMES[a._name];
+    delete Picking.ALPHAS[b._name]; delete Picking.ALPHAS_NAMES[b._name];
+  });
+});
+
+describe('Picking alpha sampling', () => {
+  const tex4 = () => {
+    const t = new Uint8Array(16);
+    for (let i = 0; i < 16; ++i) t[i] = i * 16;
+    return t;
+  };
+
+  it('samples the loaded texture at the intersection point and 0 outside', () => {
+    const mesh = tetra();
+    const picking = hitPicking(mesh);
+    Picking.addAlpha(tex4(), 4, 4, 'pickSampleAlpha');
+    picking.setIdAlpha('pickSampleAlpha');
+    picking.initAlpha();
+    // identity camera: rLocal2 = 100 -> side = 10 * sqrt(1/2); origin = inter point
+    assert.ok(Math.abs(picking._alphaSide - 10 * Math.SQRT1_2) < 1e-9);
+    const ip = picking.getIntersectionPoint();
+    assert.deepEqual([...picking._alphaOrigin], [...ip]);
+    assert.ok(Math.abs(picking.getAlpha(ip[0], ip[1], ip[2]) - 80 / 255) < 1e-9);
+    assert.equal(picking.getAlpha(10, 10, 10), 0);
+    delete Picking.ALPHAS.pickSampleAlpha; delete Picking.ALPHAS_NAMES.pickSampleAlpha;
+  });
+
+  it('xSym picking mirrors the ray and still samples its centre texel', () => {
+    const mesh = tetra();
+    const picking = new Picking(fakeMain, true);
+    assert.equal(picking.intersectionRayMesh(mesh, [0.1, 0.1, 5], [0.1, 0.1, -5]), true);
+    const ip = picking.getIntersectionPoint();
+    assert.ok(Math.abs(ip[0] - 0.9) < 1e-9 && Math.abs(ip[2]) < 1e-9, `inter=${ip}`);
+    Picking.addAlpha(tex4(), 4, 4, 'pickSampleAlphaSym');
+    picking.setIdAlpha('pickSampleAlphaSym');
+    picking.initAlpha();
+    assert.ok(Math.abs(picking.getAlpha(ip[0], ip[1], ip[2]) - 80 / 255) < 1e-9);
+    delete Picking.ALPHAS.pickSampleAlphaSym; delete Picking.ALPHAS_NAMES.pickSampleAlphaSym;
+  });
+});
+
+describe('Picking mouse intersection', () => {
+  const mouseMain = (mesh, x, y) => ({
+    getSculptManager: () => ({ getCurrentTool: () => ({ getScreenRadius: () => 10 }) }),
+    getCamera: () => ({ project: (v) => v, unproject: (a, b, c) => [a, b, c] }),
+    getMesh: () => mesh,
+    getMeshes: () => [mesh],
+    _mouseX: x, _mouseY: y
+  });
+
+  it('intersectionMouseMesh hits the face under the cursor', () => {
+    const mesh = tetra();
+    const picking = new Picking(mouseMain(mesh, 0.1, 0.1), false);
+    assert.equal(picking.intersectionMouseMesh(), true);
+    assert.equal(picking.getPickedFace(), 2);
+    const ip = picking.getIntersectionPoint();
+    assert.ok(Math.abs(ip[0] - 0.1) < 1e-9 && Math.abs(ip[1] - 0.1) < 1e-9 && Math.abs(ip[2]) < 1e-9, `inter=${ip}`);
+  });
+
+  it('intersectionMouseMeshes picks the visible mesh; a miss clears the pick', () => {
+    const mesh = tetra();
+    const picking = new Picking(mouseMain(mesh, 0.1, 0.1), false);
+    assert.equal(picking.intersectionMouseMeshes(), true);
+    assert.equal(picking.getMesh(), mesh);
+    const miss = new Picking(mouseMain(mesh, 5, 5), false);
+    assert.equal(miss.intersectionMouseMeshes(), false);
+    assert.equal(miss.getMesh(), null);
+  });
+});

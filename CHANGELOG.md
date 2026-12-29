@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 130 tests.
+  manifold sphere, Euler = 2). Suite total: 140 tests.
 
 ### Added
 
@@ -95,6 +95,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   driver plus `SubdivisionEven.js`, `SubdivisionOdd.js`,
   `SubdivisionTexCoords.js`); covered by new characterization tests
   (`test/multires.test.mjs`).
+- `Picking.js` decomposed (524 → 169-line facade plus `PickingRay.js`,
+  `PickingSphere.js`, `PickingAlphaSample.js`, `PickingAlphas.js`);
+  picking tests extended to sphere selection, normals, mouse
+  intersection and alpha sampling.
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer

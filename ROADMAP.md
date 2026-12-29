@@ -38,8 +38,8 @@
       (октаэдр), `MeshDrawArrays` (DA-буферы), `MeshWireframe`
       (рёбра/wireframe), `MeshDuplicates` (UV-дубликаты) и
       `MeshTexCoords` (UV-импорт), 2347→1019 строк. Mesh — преимущественно
-      фасад; дальше: Gizmo с тестами (Decimation, динамическая и
-      мультирезная Subdivision уже разложены, см. «Готово»).
+      фасад; дальше: Gizmo с тестами (Decimation, Subdivision и Picking
+      уже разложены, см. «Готово»).
 - [ ] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
       почистить или завести issues.
 - [ ] По мере касания файлов ужесточать ESLint в `src/` (сейчас warn-only).
@@ -61,7 +61,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 130 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 140 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -71,6 +71,10 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
+- [x] Декомпозиция Picking.js (524 → фасад 169 + PickingRay 195 +
+      PickingSphere 122 + PickingAlphas 111 + PickingAlphaSample 74)
+      под расширенными тестами (`test/picking.test.mjs`); реестр альф
+      вынесен в модуль с состоянием, фасад реэкспортирует статики.
 - [x] Декомпозиция мультирезной Subdivision.js (588 → драйвер 39 +
       Even 184 + Odd 232 + TexCoords 167) под тестами
       (`test/multires.test.mjs`); флаг LINEAR проброшен параметром

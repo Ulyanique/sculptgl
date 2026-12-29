@@ -190,7 +190,7 @@ unit-тестом.
 | `files.test.mjs` | OBJ/STL/PLY round-trip + malformed-входы |
 | `i18n.test.mjs` | паритет ключей локалей + использование `TR()` |
 | `gestures.test.mjs` | `misc/TouchGestures` (12 кейсов) |
-| `picking.test.mjs` | `Picking.intersectionRayMesh`, ленивые альфы |
+| `picking.test.mjs` | пикинг: рейкастинг, сферы (plain+topological), нормали, реестр/сэмплинг альф, mouse-интерсекции |
 | `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр, DA-буферы, рёбра/wireframe, дубликаты UV-швов, UV-импорт |
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
 | `decimation.test.mjs` | адаптивная децимация: инварианты коллапса, гарды detail/mask/falloff |
@@ -208,9 +208,11 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 не трогать), `editing/Gizmo.js` (775), `editing/MarchingCubes.js`
 (680, из них ~600 — таблицы), `Scene.js` (653),
 `math3d/Camera.js` (581), `editing/Reversion.js` (580),
-`math3d/Picking.js` (524), `SculptGL.js` (461). Decimation (502)
+`SculptGL.js` (461). Decimation (502)
 уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
 Динамическая Subdivision (465) — так же: драйвер 147 + Split 241 +
 Fill 108 + Data 21. Мультирезная Subdivision (588) — драйвер 39 +
-Even 184 + Odd 232 + TexCoords 167. Приоритет — по риску изменений, а не только размеру:
+Even 184 + Odd 232 + TexCoords 167. Picking (524) — фасад 169 +
+PickingRay 195 + PickingSphere 122 + PickingAlphas 111 +
+PickingAlphaSample 74 (статики реестра реэкспортированы фасадом). Приоритет — по риску изменений, а не только размеру:
 сначала алгоритмические кластеры с тестами (Gizmo), потом ввод/камера.
