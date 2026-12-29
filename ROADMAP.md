@@ -61,7 +61,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 212 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 251 тест), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -71,6 +71,11 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
+- [x] Декомпозиция Scene.js (653 → фасад 307 + SceneMeshes 228 +
+      SceneRender 163 + SceneWebGL 95 + SceneBounds 54) под тестами
+      (`test/scene.test.mjs`, 39 тестов): машина выбора, порядок
+      multipass-рендера, диспетч loadScene, resize/WebGL-проводка,
+      композиция start(). Крупных рукописных файлов не осталось.
 - [x] Декомпозиция SculptGL.js (461 → фасад 253 + SculptGLDevice 154 +
       SculptGLTouch 132 + SculptGLFiles 48) под тестами
       (`test/sculptgl.test.mjs`, 28 тестов): таблица действий

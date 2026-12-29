@@ -28,7 +28,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   manifold sphere, Euler = 2). Suite total: 185 tests; the input
   layer (`test/sculptgl.test.mjs`: device action table, wheel burst
   lifecycle, touch pinch/pan/double-tap, camera reset framing) brings
-  the total to 212 tests.
+  the total to 212 tests; `Scene` characterization
+  (`test/scene.test.mjs`: selection, multipass draw order, loadScene
+  dispatch, resize/WebGL wiring) brings it to 251 tests.
 
 ### Added
 
@@ -121,6 +123,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The test loader now resolves the full Scene/Gui module graph under
   Node (yagui/sketchfab/zip/file-saver stubs); modules receive the
   app instance explicitly and dispatch back through the facade.
+- `Scene.js` decomposed (653 → 307-line facade plus
+  `SceneMeshes.js`, `SceneRender.js`, `SceneWebGL.js`,
+  `SceneBounds.js`); covered by new characterization tests
+  (`test/scene.test.mjs`). The last large handwritten file is now
+  facade-only; `MarchingCubes.js` remains tables plus a thin driver.
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer
