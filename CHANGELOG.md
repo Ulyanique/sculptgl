@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 109 tests.
+  manifold sphere, Euler = 2). Suite total: 115 tests.
 
 ### Added
 
@@ -84,6 +84,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `src/mesh/MeshDuplicates.js`, UV import to `src/mesh/MeshTexCoords.js`;
   Mesh methods delegate with unchanged signatures.
 
+- `Decimation.js` decomposed (502 → 170-line driver plus
+  `DecimationCollapse.js`, `DecimationDelete.js`, `DecimationData.js`
+  holding the shared DecData singleton); covered by new
+  characterization tests (`test/decimation.test.mjs`).
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer

@@ -61,8 +61,10 @@ UV; см. `ShaderLib`.
 - `TransformData.js` — матрицы (MV/MVP/N), центр, симметрия.
 
 Наследники: `meshStatic/MeshStatic.js` (обычный меш),
-`dynamic/MeshDynamic.js` (динамическая топология: Decimation/Subdivision
-для ремеша), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
+`dynamic/MeshDynamic.js` (динамическая топология; адаптивная
+децимация разложена на `Decimation.js` (драйвер) + `DecimationCollapse.js`
+(коллапс/флип рёбер) + `DecimationDelete.js` (компакция) +
+`DecimationData.js` (синглтон DecData), сабдивизия — `dynamic/Subdivision.js`), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
 `Multimesh.js` управляет стопкой мешей).
 
 Инициализация (`mesh.init()`):
@@ -103,7 +105,7 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 Все поименованные кластеры вынесены; `Mesh.js` — преимущественно фасад
 (аксессоры, init/allocate, render-конфиг, GL-буферы), дальнейшая
 декомпозиция даёт убывающую отдачу. Следующие кандидаты — вне Mesh
-(Gizmo, Subdivision, Decimation; см. watchlist). Правило декомпозиции:
+(Gizmo, динамическая Subdivision; см. watchlist). Правило декомпозиции:
 **сначала характеристические тесты на публичный API, потом дословный
 перенос, делегирующие методы, проверка в браузере.** Грабли переноса:
 мигрируют не только `this.`-доступы, но и голый `this` как аргумент
@@ -187,6 +189,7 @@ unit-тестом.
 | `picking.test.mjs` | `Picking.intersectionRayMesh`, ленивые альфы |
 | `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр, DA-буферы, рёбра/wireframe, дубликаты UV-швов, UV-импорт |
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
+| `decimation.test.mjs` | адаптивная децимация: инварианты коллапса, гарды detail/mask/falloff |
 | `envmap.test.mjs` | `tools/gen-envmap`: HDR-парсер, LogLuv, SH, атлас |
 
 E2E: `e2e/app.spec.mjs` (Playwright: загрузка, WebGL2, рендер,
@@ -199,7 +202,8 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 не трогать), `editing/Gizmo.js` (775), `editing/MarchingCubes.js`
 (680, из них ~600 — таблицы), `Scene.js` (653), `editing/Subdivision.js`
 (588), `math3d/Camera.js` (581), `editing/Reversion.js` (580),
-`math3d/Picking.js` (524), `mesh/dynamic/Decimation.js` (502),
-`SculptGL.js` (461). Приоритет — по риску изменений, а не только размеру:
-сначала алгоритмические кластеры с тестами (Subdivision, Decimation),
+`math3d/Picking.js` (524), `SculptGL.js` (461). Decimation (502)
+уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
+Приоритет — по риску изменений, а не только размеру: сначала
+алгоритмические кластеры с тестами (динамическая Subdivision, Gizmo),
 потом ввод/камера.
