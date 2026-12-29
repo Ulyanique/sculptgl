@@ -61,7 +61,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 155 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 178 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -71,6 +71,10 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
+- [x] Декомпозиция Camera.js (581 → фасад 329 + CameraMatrices 145 +
+      CameraControl 140 + CameraAnim 127 + CameraData 47) под тестами
+      (`test/camera.test.mjs`, 23 теста): матрицы, project/unproject,
+      три режима вращения, пивот, анимации с захваченными фейк-таймерами.
 - [x] Декомпозиция Gizmo.js (775 → фасад 360 + GizmoEdit 297 +
       GizmoBuild 126 + GizmoFrames 93 + GizmoData 76) под тестами
       (`test/gizmo.test.mjs`): фейковый GL/камера, identity-проекция

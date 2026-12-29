@@ -194,6 +194,7 @@ unit-тестом.
 | `gestures.test.mjs` | `misc/TouchGestures` (12 кейсов) |
 | `picking.test.mjs` | пикинг: рейкастинг, сферы (plain+topological), нормали, реестр/сэмплинг альф, mouse-интерсекции |
 | `gizmo.test.mjs` | гизмо: маски, построение геометрии, матрицы кадра, drag-сессии translate/rotate/scale/plane, рендер-диспетчер |
+| `camera.test.mjs` | камера: матрицы, project/unproject round-trip, режимы вращения, пивот, reset views, delay-машинерия на фейк-таймерах |
 | `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация, октаэдр, DA-буферы, рёбра/wireframe, дубликаты UV-швов, UV-импорт |
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
 | `decimation.test.mjs` | адаптивная децимация: инварианты коллапса, гарды detail/mask/falloff |
@@ -210,7 +211,7 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 Крупнейшие файлы после Mesh: `worker/deflate.js` (вендорный zip,
 не трогать), `editing/MarchingCubes.js`
 (680, из них ~600 — таблицы), `Scene.js` (653),
-`math3d/Camera.js` (581), `editing/Reversion.js` (580),
+`editing/Reversion.js` (580),
 `SculptGL.js` (461). Decimation (502)
 уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
 Динамическая Subdivision (465) — так же: драйвер 147 + Split 241 +
@@ -218,5 +219,7 @@ Fill 108 + Data 21. Мультирезная Subdivision (588) — драйве�
 Even 184 + Odd 232 + TexCoords 167. Picking (524) — фасад 169 +
 PickingRay 195 + PickingSphere 122 + PickingAlphas 111 + Gizmo (775) —
 фасад 360 + GizmoEdit 297 + GizmoBuild 126 + GizmoFrames 93 + GizmoData 76.
-PickingAlphaSample 74 (статики реестра реэкспортированы фасадом). Приоритет — по риску изменений, а не только размеру:
-сначала алгоритмические кластеры с тестами (Gizmo), потом ввод/камера.
+Camera (581) — фасад 329 + CameraMatrices 145 + CameraControl 140 +
+CameraAnim 127 + CameraData 47 (диспетчеризация через фасад сохранена:
+все вызовы, включая delay и bind(this), идут через инстанс).
+PickingAlphaSample 74 (статики реестра реэкспортированы фасадом). Приоритет — по риску изменений, а не только размеру.
