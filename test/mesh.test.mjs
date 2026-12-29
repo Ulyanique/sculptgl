@@ -479,3 +479,114 @@ describe('Mesh edges and wireframe', () => {
     assert.deepEqual(wireframePairs(mesh.getWireframe(), mesh.getVertices()), edgeSetFromFaces(mesh));
   });
 });
+
+describe('Mesh duplicate vertices (UV seams)', () => {
+  const fakeGl = {
+    ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, STATIC_DRAW: 3, DYNAMIC_DRAW: 4, TRIANGLES: 5,
+    createBuffer: () => ({})
+  };
+  // Square made of 2 triangles; the second triangle reuses vertices 1
+  // and 3 with different UVs, so both gain one duplicated slot.
+  const seamOBJ = [
+    'v 0 0 0', 'v 1 0 0', 'v 1 1 0', 'v 0 1 0',
+    'vt 0 0', 'vt 1 0', 'vt 1 1', 'vt 0 1', 'vt 0.5 0.5', 'vt 0.6 0.6',
+    'f 1/1 2/2 3/3', 'f 1/4 3/5 4/6'
+  ].join('\n');
+
+  const loadSeamMesh = () => {
+    const mesh = loadMesh(seamOBJ);
+    mesh.setRenderData(new RenderData(fakeGl));
+    return mesh;
+  };
+  const setShader = (mesh, shader) => {
+    mesh.getRenderData()._shaderType = shader;
+  };
+  // Originals that own duplicate slots (post cache-optimization ids).
+  const seamedVertices = (mesh) => {
+    const sc = mesh.getVerticesDuplicateStartCount();
+    const out = [];
+    for (let v = 0; v < mesh.getNbVertices(); v += 1) {
+      if (sc[v * 2 + 1] > 0) out.push(v);
+    }
+    return out;
+  };
+  const triple = (arr, i) => [arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]];
+  const corruptSlot = (mesh, slot) => {
+    for (const arr of [mesh.getVertices(), mesh.getNormals(), mesh.getColors(), mesh.getMaterials()]) {
+      arr[slot * 3] = 99; arr[slot * 3 + 1] = 98; arr[slot * 3 + 2] = 97;
+    }
+  };
+
+  it('the seam square duplicates exactly two originals, slots after the uniques', () => {
+    const mesh = loadSeamMesh();
+    const seamed = seamedVertices(mesh);
+    assert.equal(seamed.length, 2);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    for (const v of seamed) {
+      assert.equal(sc[v * 2 + 1], 1);
+      const slot = sc[v * 2];
+      assert.ok(slot >= mesh.getNbVertices(), 'duplicate slots live after the unique vertices');
+      assert.ok(slot * 3 + 2 < mesh.getVertices().length);
+    }
+  });
+
+  it('updateDuplicateGeometry copies position/normal/color/material into every duplicate slot', () => {
+    const mesh = loadSeamMesh();
+    setShader(mesh, Enums.Shader.UV);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    for (const v of seamedVertices(mesh)) corruptSlot(mesh, sc[v * 2]);
+    mesh.updateDuplicateGeometry();
+    for (const v of seamedVertices(mesh)) {
+      const slot = sc[v * 2];
+      assert.deepEqual(triple(mesh.getVertices(), slot), triple(mesh.getVertices(), v));
+      assert.deepEqual(triple(mesh.getNormals(), slot), triple(mesh.getNormals(), v));
+      assert.deepEqual(triple(mesh.getColors(), slot), triple(mesh.getColors(), v));
+      assert.deepEqual(triple(mesh.getMaterials(), slot), triple(mesh.getMaterials(), v));
+    }
+  });
+
+  it('incremental updateDuplicateGeometry([v]) syncs only that vertex', () => {
+    const mesh = loadSeamMesh();
+    setShader(mesh, Enums.Shader.UV);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    const [a, b] = seamedVertices(mesh);
+    corruptSlot(mesh, sc[a * 2]);
+    corruptSlot(mesh, sc[b * 2]);
+    mesh.getVertices()[a * 3] = 0.42; // move a's original
+    mesh.updateDuplicateGeometry([a]);
+    assert.deepEqual(triple(mesh.getVertices(), sc[a * 2]), triple(mesh.getVertices(), a));
+    assert.deepEqual(triple(mesh.getVertices(), sc[b * 2]), [99, 98, 97], 'b untouched');
+  });
+
+  it('updateDuplicateColorsAndMaterials syncs color/material only, not position', () => {
+    const mesh = loadSeamMesh();
+    setShader(mesh, Enums.Shader.UV);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    const [a] = seamedVertices(mesh);
+    corruptSlot(mesh, sc[a * 2]);
+    const colors = mesh.getColors();
+    colors[a * 3] = 0.25; colors[a * 3 + 1] = 0.5; colors[a * 3 + 2] = 0.75;
+    mesh.getVertices()[a * 3] = 0.11; // also move: must NOT propagate here
+    mesh.updateDuplicateColorsAndMaterials([a]);
+    assert.deepEqual(triple(mesh.getColors(), sc[a * 2]), [0.25, 0.5, 0.75]);
+    assert.deepEqual(triple(mesh.getVertices(), sc[a * 2]), [99, 98, 97], 'position untouched');
+  });
+
+  it('guards: no-op without the UV shader, and no-op on meshes without UVs', () => {
+    const mesh = loadSeamMesh();
+    setShader(mesh, Enums.Shader.MATCAP);
+    const sc = mesh.getVerticesDuplicateStartCount();
+    const [a] = seamedVertices(mesh);
+    corruptSlot(mesh, sc[a * 2]);
+    mesh.updateDuplicateGeometry();
+    assert.deepEqual(triple(mesh.getVertices(), sc[a * 2]), [99, 98, 97]);
+
+    const noUv = loadMesh(cubeOBJ);
+    noUv.setRenderData(new RenderData(fakeGl));
+    setShader(noUv, Enums.Shader.UV);
+    const before = [...noUv.getVertices()];
+    noUv.updateDuplicateGeometry(); // hasUV() false: early return, no throw
+    noUv.updateDuplicateColorsAndMaterials();
+    assert.deepEqual([...noUv.getVertices()], before);
+  });
+});

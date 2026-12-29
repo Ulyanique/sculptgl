@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 99 tests.
+  manifold sphere, Euler = 2). Suite total: 104 tests.
 
 ### Added
 
@@ -75,12 +75,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dev webpack devtool switched from `eval-cheap-module-source-map` to
   `cheap-module-source-map` (external maps; CSP forbids `eval`).
 
-- `Mesh.js` decomposed (2347 → 1207 lines): neighborhood/ring topology moved
+- `Mesh.js` decomposed (2347 → 1130 lines): neighborhood/ring topology moved
   to `src/mesh/MeshNeighborhood.js`, vertex-cache optimization to
   `src/mesh/VertexCacheOptimize.js`, octree maintenance to
   `src/mesh/MeshOctree.js`, draw-arrays buffers to
   `src/mesh/MeshDrawArrays.js`, edges/wireframe to
-  `src/mesh/MeshWireframe.js`; Mesh methods delegate with unchanged signatures.
+  `src/mesh/MeshWireframe.js`, UV-seam duplicates to
+  `src/mesh/MeshDuplicates.js`; Mesh methods delegate with unchanged signatures.
 
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
