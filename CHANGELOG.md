@@ -19,6 +19,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Full project documentation: `docs/ARCHITECTURE.md` (module map, render and
+  sculpting pipelines, decomposition status, test coverage map) and
+  `CONTRIBUTING.md` (setup, commands, style/testing rules).
+- Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
+  expansion, normals, cache-optimization invariants) and marching cubes
+  (`test/marchingcubes.test.mjs`: closed manifold sphere, Euler = 2).
+  Suite total: 78 tests.
+
+### Added
+
 - One-command dev server: `npm run dev` (webpack watch + HTTP server).
 - Test suite: unit tests on `node:test` (geometry, utils, OBJ/STL/PLY
   round-trips, gestures, Picking, i18n parity, malformed inputs),
@@ -64,6 +74,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `yagui` npm dependency was removed; release bundle shrank 444→430 KiB.
 - Dev webpack devtool switched from `eval-cheap-module-source-map` to
   `cheap-module-source-map` (external maps; CSP forbids `eval`).
+
+- `Mesh.js` decomposed (2347 → 1715 lines): neighborhood/ring topology moved
+  to `src/mesh/MeshNeighborhood.js`, vertex-cache optimization to
+  `src/mesh/VertexCacheOptimize.js`; Mesh methods delegate with unchanged
+  signatures.
 
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.

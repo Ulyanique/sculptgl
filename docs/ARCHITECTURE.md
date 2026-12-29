@@ -1,0 +1,188 @@
+# Архитектура SculptGL
+
+Полная карта кодовой базы: модули, потоки данных, рендер- и
+скульптинг-пайплайны, статус декомпозиции. Детали аудита и метрик —
+в [`IMPROVEMENTS.md`](IMPROVEMENTS.md), дорожная карта — в
+[`../ROADMAP.md`](../ROADMAP.md), команды разработчика — в
+[`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+
+## Обзор
+
+SculptGL 0.9.0 — браузерный редактор скульптинга: один webpack-бандл
+(`app/sculptgl.js`, точка входа `main.js` → `window.SculptGL`),
+WebGL2-рендер с RTT-постобработкой, ~25 тыс. строк JS в `src/`
+(110+ модулей), GLSL ES 3.00 шейдеры. Стек: webpack 5 + Babel (только
+release), gl-matrix, yagui (GUI, вендорнут исходниками в `lib/yagui/`),
+zip.js из `lib/` (экспорт архивов, воркеры). Целевые браузеры —
+`browserslist: defaults` (везде WebGL2, Safari ≥ 15).
+
+## Загрузка приложения
+
+1. `tools/index.{dev,release,website}.html` → webpack копирует в
+   `app/index.html`; `tools/boot.js` копируется рядом. На странице —
+   CSP `<meta>` (script-src 'self' и т.д., см. CONTRIBUTING).
+2. `boot.js`: конфиг Sketchfab OAuth, запрет контекстного меню,
+   опциональный gtag (только website), по `load` — `new SculptGL().start()`.
+3. `SculptGL extends Scene`. `Scene.start()`: initWebGL (контекст
+   `webgl2`), SculptManager, Background, RTT-таргеты, грид,
+   `initLazyTextures()` (регистрация плейсхолдеров альф; изображения
+   маткапов/альф/окружений грузятся по требованию), `gui.initGui()`,
+   создание начальной сцены (сфера или модель по `?modelurl=`).
+
+## Рендер-пайплайн
+
+Рендер **по требованию**: `Scene.render()` ставит флаг и планирует
+кадр (`_requestRender` → rAF), `applyRender()`:
+
+1. `_drawScene()` — фон (Background, RTT/небо) и все видимые меши
+   (сортировка back-to-front для прозрачных), контур — в отдельный RTT.
+2. `_rttMerge.render()` — слияние слоёв и декодирование (RGBM/logluv).
+3. `_rttOpaque.render()` — FXAA поверх на экране.
+4. `SculptManager.postRender()` — оверлей gizmo/превью инструментов.
+
+Шейдеры (`src/render/shaders/`, 14 шт + GLSL-чанки в `glsl/`) — GLSL ES
+3.00: `ShaderBase.processShader()` инжектит `#version 300 es` и
+`layout(location = 0) out vec4 pc_fragColor;`, конверсия
+attribute/varying/texture2D сделана механически по стадиям.
+`src/render/WebGLCaps.js` — возможности WebGL2 (core uint-индексы,
+half-float, sized internalformats для float-RTT). Материалы: PBR
+(октаэдрический LogLuv-атлас окружения + SH-освещение), Matcap, Normal,
+UV; см. `ShaderLib`.
+
+## Модель меша (ядро)
+
+`src/mesh/Mesh.js` — **фасад** (1715 строк после декомпозиции):
+публичный API меша, делегирующий в данные и подсистемы. Данные лежат
+в трёх контейнерах:
+
+- `MeshData.js` — все typed arrays геометрии/топологии (вершины,
+  грани ABCD, кольца, рёбра, UV, DrawArrays-развёртка, октаэдр).
+- `RenderData.js` — GL-буферы, материал/шейдер-тип, overrides материала.
+- `TransformData.js` — матрицы (MV/MVP/N), центр, симметрия.
+
+Наследники: `meshStatic/MeshStatic.js` (обычный меш),
+`dynamic/MeshDynamic.js` (динамическая топология: Decimation/Subdivision
+для ремеша), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
+`Multimesh.js` управляет стопкой мешей).
+
+Инициализация (`mesh.init()`):
+
+```
+initColorsAndMaterials → allocateArrays → initTopology → updateGeometry → updateCenter
+initTopology: initFaceRings → optimize → initEdges → initVertexRings → initRenderTriangles
+updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctree → (GL: дубликаты, DrawArrays)
+```
+
+⚠️ `optimize()` **перемешивает индексы вершин и порядок граней**
+(vertex-cache optimization) — код, зависящий от «сырых» id из импорта,
+должен учитывать ремаппинг (тесты это проверяют позиционно).
+
+### Декомпозиция Mesh (статус)
+
+Выделено в отдельные модули (функции принимают `mesh`, методы Mesh
+делегируют; поведение байт-в-байт прежнее, покрыто тестами):
+
+- `src/mesh/MeshNeighborhood.js` — кольца граней/вершин, расширение
+  окрестностей (`expandsVertices/Faces`, `getVerticesFromFaces`,
+  `getFacesFromVertices`), нормали и AABB граней/вершин.
+- `src/mesh/VertexCacheOptimize.js` — `computeCacheScore` (ACMR/ACTVR)
+  и Tipsy post/pre-transform оптимизация.
+
+Остающиеся кластеры в `Mesh.js` (кандидаты в том же стиле, по порядку):
+октаэдр-операции (~1553–1740), DrawArrays-развёртка (~1276–1470),
+wireframe (~998–1160), UV-импорт (~1160–1275). Правило декомпозиции:
+**сначала характеристические тесты на публичный API, потом дословный
+перенос, делегирующие методы, проверка в браузере.**
+
+Семантика, которую важно не сломать (зафиксирована тестами):
+нормали вершин — **среднее по инцидентным нормалям граней без
+перенормировки** (шейдер нормализует в фрагменте); нормали граней —
+ненормализованные кросс-произведения (зависит от площади).
+
+## Скульптинг-пайплайн
+
+- Ввод: `SculptGL` (мышь/планшет/Pointer Events) + `TouchGestures`
+  (пан/пинч/дабл-тап для касаний). Pointer-события → `SculptManager`
+  → активный инструмент (`src/editing/tools/*`, база `SculptBase`).
+- Рейкастинг: `Picking` (октаэдр меша, `intersectionRayMesh`), радиус
+  кисти через камеру, альфа-текстура (`getAlpha`, ленивая загрузка).
+- Деформация в инструментах помечает затрагиваемые вершины/грани →
+  `mesh.updateGeometry(iFaces, iVerts)` обновляет только их (нормали,
+  AABB, октаэдр, GL-буферы). Симметрия — через `_xSym` в Picking и
+  зеркалирование в `SculptBase`.
+- Undo/redo: `src/states/StateManager` + снапшоты по аспектам
+  (Geometry, ColorAndMaterial, Dynamic, Multiresolution, AddRemove).
+
+## Ремеш и топология
+
+`Remesh.remesh(meshes, baseMesh, manifold)`: вокселизация →
+distance/color/material fields → изоповерхность (`MarchingCubes.
+computeSurface` или `SurfaceNets`) → `MeshDynamic` (децимация/
+сабдивизия `src/mesh/dynamic/`) → обычный меш. Подразделение уровней
+мультирезов: `src/editing/Subdivision.js` (+ `src/mesh/dynamic/Subdivision.js`
+для динамической топологии). Gizmo (`src/editing/Gizmo.js`) — оверлей
+трансформаций в пост-рендере.
+
+## Файлы: импорт/экспорт
+
+`src/files/`: Import/Export для OBJ, STL (ascii+binary), PLY
+(ascii+binary), SGL (родной формат сцены); сервисные экспорты
+Sketchfab/Materialise/Sculpteo (XHR + zip.js воркеры из `app/worker/`).
+Парсеры устойчивы к битым входам (malformed-тесты): пустой/мусорный
+файл даёт пустой меш вместо исключения.
+
+## GUI и локализация
+
+yagui (вендорнут в `lib/yagui/`, патч под CSP в Topbar). Панели:
+`GuiMain`-контейнер собирает GuiFiles/GuiScene/GuiBackground/
+GuiCamera/GuiRendering/GuiSculpting(+Tools)/GuiTopology/GuiMesh/
+GuiStates/GuiTablet. Локали — `src/gui/tr/*.js` (10 языков), `GuiTR`
+сегодня импортирует все статически (~84 КБ исходников в бандле;
+ленивая загрузка — в ROADMAP). Паритет ключей между локалями форсится
+unit-тестом.
+
+## Ресурсы и ленивая загрузка
+
+`app/` частично трекается (CSS, `resources/` — маткапы/альфы/окружения,
+`worker/`, `uv.png`) и частично генерируется webpack'ом
+(`index.html`, `sculptgl.js`, `boot.js` — gitignored; `clean` запрещён,
+иначе сотрёт трекаемые ассеты). Грабли: `src/worker/*.js` и
+`app/worker/*.js` — **ручная синхронизация** (копии в git).
+
+Загрузки по требованию: окружение — при первом PBR-рендере, маткап —
+при первом рендере с ним, альфа — при первом мазке. На старте нужен
+только дефолтный маткап (id 3). Генерация окружений — `tools/gen-envmap.mjs`
+(см. `tools/README.md`). Стартовая передача (release) ~470 КБ.
+
+## Карта тестов
+
+`test/*.test.mjs` (node:test, харнесс: `test/register.mjs` — ESM-loader
+с алиасами webpack + `.glsl`-строки, `test/browser-stubs.mjs` — минимум
+браузерных глобалок):
+
+| Файл | Покрывает |
+| --- | --- |
+| `geometry.test.mjs` | `math3d/Geometry` (ядро математики) |
+| `utils.test.mjs` | `misc/Utils` |
+| `files.test.mjs` | OBJ/STL/PLY round-trip + malformed-входы |
+| `i18n.test.mjs` | паритет ключей локалей + использование `TR()` |
+| `gestures.test.mjs` | `misc/TouchGestures` (12 кейсов) |
+| `picking.test.mjs` | `Picking.intersectionRayMesh`, ленивые альфы |
+| `mesh.test.mjs` | кольца/расширения Mesh, нормали, cache-оптимизация |
+| `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
+| `envmap.test.mjs` | `tools/gen-envmap`: HDR-парсер, LogLuv, SH, атлас |
+
+E2E: `e2e/app.spec.mjs` (Playwright: загрузка, WebGL2, рендер,
+Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инструменты
+скульптинга (только через e2e/ручную проверку), GL-рендер (e2e).
+
+## Watchlist декомпозиции
+
+Крупнейшие файлы после Mesh: `worker/deflate.js` (вендорный zip,
+не трогать), `editing/Gizmo.js` (775), `editing/MarchingCubes.js`
+(680, из них ~600 — таблицы), `Scene.js` (653), `editing/Subdivision.js`
+(588), `math3d/Camera.js` (581), `editing/Reversion.js` (580),
+`math3d/Picking.js` (524), `mesh/dynamic/Decimation.js` (502),
+`SculptGL.js` (461). Приоритет — по риску изменений, а не только размеру:
+сначала алгоритмические кластеры с тестами (Subdivision, Decimation),
+потом ввод/камера.
