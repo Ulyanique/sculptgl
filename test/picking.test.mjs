@@ -65,3 +65,49 @@ describe('Picking.intersectionRayMesh', () => {
     assert.ok(Math.abs(picking.getWorldRadius() - 10) < 1e-6, `r=${picking.getWorldRadius()}`);
   });
 });
+
+describe('Picking lazy alphas', () => {
+  const LAZY_NAME = 'lazyTestAlpha';
+
+  it('registerLazyAlpha creates a placeholder listed for the GUI', () => {
+    const alpha = Picking.registerLazyAlpha(LAZY_NAME, 'resources/alpha/lazy.jpg');
+    assert.equal(alpha._texture, null);
+    assert.equal(alpha._path, 'resources/alpha/lazy.jpg');
+    assert.equal(Picking.ALPHAS[LAZY_NAME], alpha);
+    assert.equal(Picking.ALPHAS_NAMES[LAZY_NAME], LAZY_NAME);
+  });
+
+  it('getAlpha returns 1.0 for an unloaded placeholder (and setIdAlpha does not throw in Node)', () => {
+    const picking = new Picking(fakeMain, false);
+    picking.setIdAlpha(LAZY_NAME);
+    assert.equal(picking.getAlpha(0.1, 0.2, 0.3), 1.0);
+    delete Picking.ALPHAS[LAZY_NAME];
+    delete Picking.ALPHAS_NAMES[LAZY_NAME];
+  });
+
+  it('decodeAlphaImage fills luminance data and ratios', () => {
+    const alpha = Picking.registerLazyAlpha(LAZY_NAME, 'resources/alpha/lazy.jpg');
+    const originalCreate = document.createElement;
+    document.createElement = () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        drawImage() {},
+        // 2x1 RGBA: pure red, pure green -> luminance 85, 85
+        getImageData: () => ({ data: new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255]) })
+      })
+    });
+    try {
+      Picking.decodeAlphaImage(alpha, { width: 2, height: 1 });
+    } finally {
+      document.createElement = originalCreate;
+    }
+    assert.deepEqual([...alpha._texture], [85, 85]);
+    assert.equal(alpha._width, 2);
+    assert.equal(alpha._height, 1);
+    assert.equal(alpha._ratioX, 2);
+    assert.equal(alpha._ratioY, 1);
+    delete Picking.ALPHAS[LAZY_NAME];
+    delete Picking.ALPHAS_NAMES[LAZY_NAME];
+  });
+});

@@ -33,6 +33,54 @@ class Picking {
     return newAlpha;
   }
 
+  // Registers a placeholder for a builtin alpha texture that is only
+  // fetched from disk when first selected (see setIdAlpha). The entry
+  // shows up in the GUI combobox (ALPHAS_NAMES) immediately, while
+  // getAlpha() keeps returning 1.0 until the image has been decoded.
+  static registerLazyAlpha(name, path) {
+    var alpha = {};
+    alpha._name = name;
+    alpha._path = path;
+    alpha._texture = null;
+    alpha._loading = false;
+    alpha._ratioX = 1.0;
+    alpha._ratioY = 1.0;
+    alpha._ratioMax = 1.0;
+    alpha._width = 0;
+    alpha._height = 0;
+    var i = 1;
+    while (Picking.ALPHAS[alpha._name])
+      alpha._name = name + (i++);
+    Picking.ALPHAS[alpha._name] = alpha;
+    Picking.ALPHAS_NAMES[alpha._name] = alpha._name;
+    return alpha;
+  }
+
+  // Browser-only: decode an <img> into a luminance Uint8Array.
+  // (Scene.onLoadAlphaImage uses this for user-imported alphas.)
+  static imageToLuminance(img) {
+    var can = document.createElement('canvas');
+    can.width = img.width;
+    can.height = img.height;
+    var ctx = can.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    var u8rgba = ctx.getImageData(0, 0, img.width, img.height).data;
+    var u8lum = u8rgba.subarray(0, u8rgba.length / 4);
+    for (var i = 0, j = 0, n = u8lum.length; i < n; ++i, j += 4)
+      u8lum[i] = Math.round((u8rgba[j] + u8rgba[j + 1] + u8rgba[j + 2]) / 3);
+    return u8lum;
+  }
+
+  // Fills a lazy placeholder with decoded texture data (see setIdAlpha).
+  static decodeAlphaImage(alpha, img) {
+    alpha._texture = Picking.imageToLuminance(img);
+    alpha._width = img.width;
+    alpha._height = img.height;
+    alpha._ratioX = Math.max(1.0, img.width / img.height);
+    alpha._ratioY = Math.max(1.0, img.height / img.width);
+    alpha._ratioMax = Math.max(alpha._ratioX, alpha._ratioY);
+  }
+
   constructor(main, xSym) {
     this._mesh = null; // mesh
     this._main = main; // the camera
@@ -55,6 +103,15 @@ class Picking {
 
   setIdAlpha(id) {
     this._alpha = Picking.ALPHAS[id];
+    var alpha = this._alpha;
+    if (alpha && alpha._path && !alpha._texture && !alpha._loading
+        && typeof Image !== 'undefined') {
+      alpha._loading = true;
+      var img = new Image();
+      img.src = alpha._path;
+      img.onload = function () { Picking.decodeAlphaImage(alpha, img); };
+      img.onerror = function () { alpha._loading = false; };
+    }
   }
 
   getAlpha(x, y, z) {

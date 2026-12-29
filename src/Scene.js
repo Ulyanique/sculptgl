@@ -91,7 +91,7 @@ class Scene {
     this._grid = Primitives.createGrid(this._gl);
     this.initGrid();
 
-    this.loadTextures();
+    this.initLazyTextures();
     this._gui.initGui();
     this.onCanvasResize();
 
@@ -402,36 +402,20 @@ class Scene {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   }
 
-  /** Load textures (preload) */
-  loadTextures() {
-    var self = this;
-    var gl = this._gl;
-    var ShaderMatcap = ShaderLib[Enums.Shader.MATCAP];
-
-    var loadTex = function (path, idMaterial) {
-      var mat = new Image();
-      mat.src = path;
-
-      mat.onload = function () {
-        ShaderMatcap.createTexture(gl, mat, idMaterial);
-        self.render();
-      };
-    };
-
-    for (var i = 0, mats = ShaderMatcap.matcaps, l = mats.length; i < l; ++i)
-      loadTex(mats[i].path, i);
-
+  /**
+   * Register the builtin textures that are fetched lazily on first use:
+   * matcaps load in ShaderMatcap.updateUniforms, alphas load in
+   * Picking.setIdAlpha. Nothing is downloaded at startup here.
+   */
+  initLazyTextures() {
     this.initAlphaTextures();
   }
 
   initAlphaTextures() {
     var alphas = Picking.INIT_ALPHAS_PATHS;
     var names = Picking.INIT_ALPHAS_NAMES;
-    for (var i = 0, nbA = alphas.length; i < nbA; ++i) {
-      var am = new Image();
-      am.src = 'resources/alpha/' + alphas[i];
-      am.onload = this.onLoadAlphaImage.bind(this, am, names[i]);
-    }
+    for (var i = 0, nbA = alphas.length; i < nbA; ++i)
+      Picking.registerLazyAlpha(names[i], 'resources/alpha/' + alphas[i]);
   }
 
   /** Called when the window is resized */
@@ -654,16 +638,7 @@ class Scene {
   }
 
   onLoadAlphaImage(img, name, tool) {
-    var can = document.createElement('canvas');
-    can.width = img.width;
-    can.height = img.height;
-
-    var ctx = can.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    var u8rgba = ctx.getImageData(0, 0, img.width, img.height).data;
-    var u8lum = u8rgba.subarray(0, u8rgba.length / 4);
-    for (var i = 0, j = 0, n = u8lum.length; i < n; ++i, j += 4)
-      u8lum[i] = Math.round((u8rgba[j] + u8rgba[j + 1] + u8rgba[j + 2]) / 3);
+    var u8lum = Picking.imageToLuminance(img);
 
     name = Picking.addAlpha(u8lum, img.width, img.height, name)._name;
 

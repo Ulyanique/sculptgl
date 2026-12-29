@@ -105,8 +105,26 @@ ShaderMatcap.updateUniforms = function (mesh, main) {
   var gl = mesh.getGL();
   var uniforms = this.uniforms;
 
+  var idMatcap = mesh.getMatcap();
+  if (!ShaderMatcap.textures[idMatcap]) {
+    // Lazy-load builtin matcaps on first use; the dummy texture above
+    // covers the first frames. (Custom imports get their texture
+    // created directly by GuiRendering, so they never reach this.)
+    var matcap = ShaderMatcap.matcaps[idMatcap];
+    if (matcap && matcap.path && !matcap._loading) {
+      matcap._loading = true;
+      var img = new Image();
+      img.src = matcap.path;
+      img.onload = function () {
+        ShaderMatcap.createTexture(gl, img, idMatcap);
+        if (main && main.render) main.render();
+      };
+      img.onerror = function () { matcap._loading = false; };
+    }
+  }
+
   gl.activeTexture(gl.TEXTURE0);
-  mesh.setTexture0(ShaderMatcap.textures[mesh.getMatcap()]);
+  mesh.setTexture0(ShaderMatcap.textures[idMatcap]);
   gl.bindTexture(gl.TEXTURE_2D, mesh.getTexture0() || this.getDummyTexture(gl));
   gl.uniform1i(uniforms.uTexture0, 0);
 

@@ -26,6 +26,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `npx playwright install chromium`).
 - ESLint flat config (strict for new code, warn-only for legacy `src/`).
 - `browserslist` target for `@babel/preset-env` (release bundle −18%).
+- Startup payload trimmed: builtin matcaps and alpha textures now load
+  lazily on first use instead of preloading at boot (only the default
+  matcap is fetched at startup). Verified by network capture in headless
+  Chromium: startup transfers drop from ~700 KB to ~470 KB (release).
 - `tools/gen-envmap.mjs`: zero-dependency Node replacement for the old
   `envmap.exe` (4.5 MB Windows binary, removed from git). Converts a
   Radiance HDR equirect into the octahedral LogLuv atlas PNG + SH
