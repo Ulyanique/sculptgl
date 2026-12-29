@@ -1,7 +1,7 @@
 import 'misc/Polyfill';
 import { vec3 } from 'gl-matrix';
-import { Manager as HammerManager, Pan, Pinch, Tap } from 'hammerjs';
 import Tablet from 'misc/Tablet';
+import TouchGestures from 'misc/TouchGestures';
 import Enums from 'misc/Enums';
 import Utils from 'misc/Utils';
 import Scene from 'Scene';
@@ -34,11 +34,21 @@ class SculptGL extends Scene {
     // masking
     this._maskX = 0;
     this._maskY = 0;
-    this._hammer = new HammerManager(this._canvas);
 
     this._eventProxy = {};
 
-    this.initHammer();
+    // touch gestures (pan / pinch / double-tap) on Pointer Events;
+    // mouse pointers are ignored by the recognizer (own listeners below)
+    this._gestures = new TouchGestures(this._canvas, {
+      panstart: this.onPanStart.bind(this),
+      panmove: this.onPanMove.bind(this),
+      panend: this.onPanEnd.bind(this),
+      doubletap: this.onDoubleTap.bind(this),
+      doubletap2fingers: this.onDoubleTap2Fingers.bind(this),
+      pinchstart: this.onPinchStart.bind(this),
+      pinch: this.onPinchInOut.bind(this)
+    });
+
     this.addEvents();
   }
 
@@ -78,64 +88,6 @@ class SculptGL extends Scene {
 
   onPointer(event) {
     Tablet.pressure = event.pressure;
-  }
-
-  initHammer() {
-    this._hammer.options.enable = true;
-    this._initHammerRecognizers();
-    this._initHammerEvents();
-  }
-
-  _initHammerRecognizers() {
-    var hm = this._hammer;
-    // double tap
-    hm.add(new Tap({
-      event: 'doubletap',
-      pointers: 1,
-      taps: 2,
-      time: 250, // def : 250.  Maximum press time in ms.
-      interval: 450, // def : 300. Maximum time in ms between multiple taps.
-      threshold: 5, // def : 2. While doing a tap some small movement is allowed.
-      posThreshold: 50 // def : 30. The maximum position difference between multiple taps.
-    }));
-
-    // double tap 2 fingers
-    hm.add(new Tap({
-      event: 'doubletap2fingers',
-      pointers: 2,
-      taps: 2,
-      time: 250,
-      interval: 450,
-      threshold: 5,
-      posThreshold: 50
-    }));
-
-    // pan
-    hm.add(new Pan({
-      event: 'pan',
-      pointers: 0,
-      threshold: 0
-    }));
-
-    // pinch
-    hm.add(new Pinch({
-      event: 'pinch',
-      pointers: 2,
-      threshold: 0.1 // Set a minimal thresold on pinch event, to be detected after pan
-    }));
-    hm.get('pinch').recognizeWith(hm.get('pan'));
-  }
-
-  _initHammerEvents() {
-    var hm = this._hammer;
-    hm.on('panstart', this.onPanStart.bind(this));
-    hm.on('panmove', this.onPanMove.bind(this));
-    hm.on('panend pancancel', this.onPanEnd.bind(this));
-
-    hm.on('doubletap', this.onDoubleTap.bind(this));
-    hm.on('doubletap2fingers', this.onDoubleTap2Fingers.bind(this));
-    hm.on('pinchstart', this.onPinchStart.bind(this));
-    hm.on('pinchin pinchout', this.onPinchInOut.bind(this));
   }
 
   stopAndPrevent(event) {

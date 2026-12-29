@@ -24,7 +24,8 @@ const nodeGlobals = readonly([
   'console', 'process', 'setTimeout', 'clearTimeout', 'setInterval',
   'clearInterval', 'Buffer', '__dirname', '__filename', 'require', 'module',
   'exports', 'URL', 'TextEncoder', 'TextDecoder', 'Blob', 'ArrayBuffer',
-  'Uint8Array', 'Uint16Array', 'Uint32Array', 'DataView'
+  'Uint8Array', 'Uint16Array', 'Uint32Array', 'DataView', 'Event',
+  'EventTarget'
 ]);
 
 export default [

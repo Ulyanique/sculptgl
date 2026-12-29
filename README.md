@@ -58,7 +58,7 @@ Project layout
 --------------
 
 - `main.js` — entry point; exposes `window.SculptGL`.
-- `src/SculptGL.js` — input handling (mouse/touch/tablet, Hammer.js gestures), file loading.
+- `src/SculptGL.js` — input handling (mouse/touch/tablet, Pointer-Events touch gestures (`src/misc/TouchGestures.js`)), file loading.
 - `src/Scene.js` — WebGL scene, render loop, camera/mesh orchestration.
 - `src/mesh/` — mesh data, dynamic/multiresolution meshes, subdivision, decimation.
 - `src/editing/` — sculpting tools (`tools/`), remeshing (marching cubes / surface nets), UV hole filling, gizmo.

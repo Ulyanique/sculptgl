@@ -14,7 +14,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 | Часть | Роль |
 | --- | --- |
-| `src/SculptGL.js` | ввод: мышь/тач/планшет, Hammer.js жесты, загрузка файлов |
+| `src/SculptGL.js` | ввод: мышь/тач/планшет, тач-жесты на Pointer Events, загрузка файлов |
 | `src/Scene.js` | сцена, WebGL-контекст, главный цикл рендера |
 | `src/mesh/` | меш-данные, dynamic/multiresolution, subdivision/decimation |
 | `src/editing/` | 13 sculpt-инструментов, ремешинг (marching cubes/surface nets), гизмо |
@@ -57,12 +57,13 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 | Изменение | Зачем |
 | --- | --- |
-| Юнит-тесты на `node:test` (`test/*.test.mjs`, 35 тестов) + ESM-loader `test/loader.mjs`, повторяющий webpack-резолв (алиасы `src/`, GLSL как строки, ESM-сборка gl-matrix) | геометрия, утилиты, OBJ/STL roundtrip (ascii+binary), всё без WebGL и без новых рантайм-зависимостей |
+| Юнит-тесты на `node:test` (`test/*.test.mjs`, 35 тестов (+12 на жесты следом, итого 47)) + ESM-loader `test/loader.mjs`, повторяющий webpack-резолв (алиасы `src/`, GLSL как строки, ESM-сборка gl-matrix) | геометрия, утилиты, OBJ/STL roundtrip (ascii+binary), всё без WebGL и без новых рантайм-зависимостей |
 | Заполнены пропущенные ключи переводов (remeshMC ×6 локалей, `sceneDelete`, `sceneResetConfirm` в ja) | раньше GUI молча падал в английский фолбэк |
 | Тест паритета i18n: равенство набора ключей всех локалей + все `TR('…')` из кода есть в английском | пропуски переводов больше не появляются молча |
 | ESLint 10 (flat config `eslint.config.mjs`), `.jshintrc` удалён | новый код — строго; легаси `src/` — warn-only: сейчас 0 errors / 92 warnings (75 — `eqeqeq` в воркере `deflate.js`) |
 | `browserslist: ["defaults"]` в package.json (preset-env подхватывает сам) | release-бандл 563 → 461 KiB (−18%) |
 | Удалён мёртвый скрипт `webad` и `tools/index.webad.html` | webpack его никогда не обрабатывал: падал в dev-индекс |
+| hammerjs → `src/misc/TouchGestures.js` (Pointer Events) + 12 тестов жестов | убрана неподдерживаемая зависимость; release −16 KiB |
 
 Остаточные аудит-предупреждения (18) сидят почти все в дереве
 `electron`/`electron-packager` (11.x) — см. P1 ниже. CI ставит зависимости
@@ -72,7 +73,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P1 — тесты и качество (следующий PR)
 
-1. ~~**Юнит-тесты без WebGL**~~ ✅ сделано: `node:test`, геометрия/утилиты/OBJ/STL-roundtrip/i18n — 35 тестов. Осталось: `Picking` на синтетических меша́х и PLY roundtrip.
+1. ~~**Юнит-тесты без WebGL**~~ ✅ сделано: `node:test`, геометрия/утилиты/OBJ/STL-roundtrip/i18n — 35 тестов, с жестами 47. Осталось: `Picking` на синтетических меша́х и PLY roundtrip.
 2. **Headless e2e**: Playwright + SwiftShader — страница открывается,
    canvas непустой (проверка дисперсии пикселей скриншота), клик кистью
    меняет меш. Существующий smoke-скрипт — заготовка под это.
@@ -81,9 +82,14 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P1 — зависимости с риском
 
-5. **hammerjs не обновлялся годами** — вся сенсорная логика (`SculptGL.js`:
-   pan/pinch/doubletap) висит на нём. Замена на Pointer Events + ручной
-   пинч — ~150 строк, убирает зависимость и чинит известные баги iOS-жестов.
+5. ~~**hammerjs не обновлялся годами**~~ ✅ заменён на `src/misc/TouchGestures.js`
+   (Pointer Events, тот же контракт событий pan/pinch/doubletap, что ждали
+   хендлеры в `SculptGL.js`; мышь игнорируется — у неё свои слушатели).
+   Покрыт 12 тестами на синтетических pointer-последовательностях (тесты
+   поймали два бага в детекте тапов по ходу разработки). hammerjs удалён
+   из зависимостей. Требуется Safari ≥ 13 (Pointer Events) — ок для
+   browserslist `defaults`. Ручная проверка на реальном тач-устройстве всё
+   равно рекомендуется.
 6. **Electron 11 (2020)** — источник criticaI-аудитов (`xmldom` через
    `plist`/`electron-packager`). Варианты: либо `electron` + `@electron/packager`
    (современный форк) с переписыванием `standalone/main.js` на актуальные API
@@ -101,7 +107,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 9. ~~**`browserslist` + цели для `@babel/preset-env`**~~ ✅ сделано:
    `browserslist: ["defaults"]` (запрос `supports es-module` не завёлся —
    в дереве babel-loader лежит старый browserslist без feature-запросов).
-10. **Бандл 461 KiB (release)**: webpack всё ещё ворнит. Кандидаты на lazy-load
+10. **Бандл 445 KiB (release)**: webpack всё ещё ворнит. Кандидаты на lazy-load
     (`import()`): экспортёры/импортёры, переводы (71 KiB), загрузки в
     Sketchfab/Sculpteo. Оценка эффекта — smoke-скриптом по размеру.
 11. **Ремешинг в Web Worker**: `Remesh`/`MarchingCubes` — тяжёлый синхронный
@@ -144,7 +150,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 | Команд для dev-запуска | 2 терминала | 1 (`npm run dev`) |
 | Lockfile в репо | 3 (yarn+npm+pnpm) | 1 (`package-lock.json`) |
 | `npm audit` | 37 (6 critical) | 18 (2 critical, дерево electron) |
-| Runtime-зависимости | 6 (вкл. raw-loader, http-server) | 4 |
+| Runtime-зависимости | 6 (вкл. raw-loader, http-server) | 3 (hammerjs заменён на Pointer Events) |
 | CI / тесты | нет | smoke + 35 юнит-тестов в репо; GH Actions workflow приложен к PR |
 | Lint | нет (легаси `.jshintrc`) | ESLint 10: 0 errors / 92 warnings |
-| Release-бандл | не собирался на совр. Node | 461 KiB (было 563 KiB до browserslist) |
+| Release-бандл | не собирался на совр. Node | 445 KiB (было 563 KiB; −18% browserslist, далее −hammerjs) |
