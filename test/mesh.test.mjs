@@ -7,6 +7,8 @@ import './browser-stubs.mjs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import ImportOBJ from '../src/files/ImportOBJ.js';
+import RenderData from '../src/mesh/RenderData.js';
+import Enums from '../src/misc/Enums.js';
 
 const tetraOBJ = [
   'v 0 0 0',
@@ -242,5 +244,137 @@ describe('Mesh octree', () => {
     mesh.getVertices()[v * 3 + 1] += 0.5;
     mesh.updateGeometry(); // no args: full recompute incl. computeOctree
     assert.deepEqual(conservativeCollect(mesh), allFaceIds(mesh.getNbFaces()));
+  });
+});
+
+describe('Mesh draw arrays', () => {
+  // RenderData only needs a couple of GL constants + createBuffer to be
+  // constructed; the CPU-side draw-array logic under test never calls GL.
+  const fakeGl = {
+    ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, STATIC_DRAW: 3, DYNAMIC_DRAW: 4, TRIANGLES: 5,
+    createBuffer: () => ({})
+  };
+  const loadDrawMesh = (obj) => {
+    const mesh = loadMesh(obj);
+    mesh.setRenderData(new RenderData(fakeGl));
+    mesh.setUseDrawArrays(true);
+    return mesh;
+  };
+
+  const pt = (arr, off) => [arr[off], arr[off + 1], arr[off + 2]].map((x) => x.toFixed(4)).join(',');
+  // Non-indexed triangle soup currently in the draw-arrays buffer,
+  // as ordered position triples.
+  const daTriangles = (da) => {
+    const out = [];
+    for (let i = 0; i < da.length; i += 9) out.push(pt(da, i) + '|' + pt(da, i + 3) + '|' + pt(da, i + 6));
+    return out.sort();
+  };
+  // Expected triangles from the indexed faces: quads split (a,b,c)+(a,c,d).
+  const faceTriangles = (mesh) => {
+    const verts = mesh.getVertices();
+    const faces = mesh.getFaces();
+    const P = (vi) => pt(verts, vi * 3);
+    const out = [];
+    for (let f = 0; f < mesh.getNbFaces(); f += 1) {
+      const a = faces[f * 4]; const b = faces[f * 4 + 1]; const c = faces[f * 4 + 2]; const d = faces[f * 4 + 3];
+      out.push([P(a), P(b), P(c)].join('|'));
+      if (d !== 0xffffffff) out.push([P(a), P(c), P(d)].join('|'));
+    }
+    return out.sort();
+  };
+
+  it('tetra: draw arrays hold one soup triangle per face, all attributes sized alike', () => {
+    const mesh = loadDrawMesh(tetraOBJ);
+    mesh.updateDrawArrays();
+    assert.equal(mesh.getNbTriangles(), 4);
+    assert.deepEqual(daTriangles(mesh.getVerticesDrawArrays()), faceTriangles(mesh));
+    assert.equal(mesh.getNormalsDrawArrays().length, mesh.getNbTriangles() * 9);
+    assert.equal(mesh.getColorsDrawArrays().length, mesh.getNbTriangles() * 9);
+    assert.equal(mesh.getMaterialsDrawArrays().length, mesh.getNbTriangles() * 9);
+  });
+
+  it('cube quads: draw arrays triangulate each quad as (a,b,c)+(a,c,d)', () => {
+    const mesh = loadDrawMesh(cubeOBJ);
+    mesh.updateDrawArrays();
+    assert.equal(mesh.getNbTriangles(), 12);
+    assert.deepEqual(daTriangles(mesh.getVerticesDrawArrays()), faceTriangles(mesh));
+  });
+
+  it('draw-array normals are gathered from the same source vertices', () => {
+    const mesh = loadDrawMesh(cubeOBJ);
+    mesh.updateDrawArrays();
+    const verts = mesh.getVertices();
+    const normals = mesh.getNormals();
+    const byPosition = new Map();
+    for (let i = 0; i < mesh.getNbVertices(); i += 1) {
+      byPosition.set(pt(verts, i * 3), pt(normals, i * 3));
+    }
+    const daV = mesh.getVerticesDrawArrays();
+    const daN = mesh.getNormalsDrawArrays();
+    for (let i = 0; i < daV.length; i += 3) {
+      assert.equal(pt(daN, i), byPosition.get(pt(daV, i)), `normal at draw vertex ${i / 3}`);
+    }
+  });
+
+  it('incremental updateDrawArrays(faces) matches a full rebuild', () => {
+    const mesh = loadDrawMesh(cubeOBJ);
+    mesh.updateDrawArrays();
+    const before = [...mesh.getVerticesDrawArrays()];
+    let v = -1;
+    const verts = mesh.getVertices();
+    for (let i = 0; i < mesh.getNbVertices(); i += 1) {
+      if (verts[i * 3] === 1 && verts[i * 3 + 1] === 1 && verts[i * 3 + 2] === 1) v = i;
+    }
+    assert.ok(v >= 0);
+    verts[v * 3] = 1.7; // deform the corner
+    const faces = [...mesh.getFacesFromVertices([v])];
+    mesh.updateDrawArrays(faces);
+    const incremental = [...mesh.getVerticesDrawArrays()];
+    assert.notDeepEqual(incremental, before, 'deformation must reach the draw arrays');
+    mesh.updateDrawArrays(); // full rebuild
+    assert.deepEqual([...mesh.getVerticesDrawArrays()], incremental);
+  });
+
+  it('is a no-op while draw arrays are disabled', () => {
+    const mesh = loadMesh(cubeOBJ);
+    mesh.setRenderData(new RenderData(fakeGl));
+    mesh.setUseDrawArrays(false);
+    mesh.updateDrawArrays();
+    assert.equal(mesh.getMeshData()._DAverticesXYZ, null);
+  });
+
+  it('UVs: texcoord draw arrays gather per-vertex UVs through facesTexCoord', () => {
+    const tetraUV = [
+      'v 0 0 0', 'v 1 0 0', 'v 0 1 0', 'v 0 0 1',
+      'vt 0 0', 'vt 1 0', 'vt 0 1', 'vt 1 1',
+      'f 1/1 2/2 3/3', 'f 1/1 2/2 4/4', 'f 1/1 3/3 4/4', 'f 2/2 3/3 4/4'
+    ].join('\n');
+    const mesh = loadDrawMesh(tetraUV);
+    assert.ok(mesh.hasUV());
+    // Direct field set: setShaderType(UV) would also rebuild duplicated
+    // geometry, which is outside the cluster under test.
+    mesh.getRenderData()._shaderType = Enums.Shader.UV;
+    mesh.updateDrawArrays();
+    const daT = mesh.getTexCoordsDrawArrays();
+    assert.equal(daT.length, mesh.getNbTriangles() * 6);
+    const tAr = mesh.getTexCoords();
+    const fArUV = mesh.getFacesTexCoord();
+    const P = (ui) => `${tAr[ui * 2].toFixed(4)},${tAr[ui * 2 + 1].toFixed(4)}`;
+    const expected = [];
+    for (let f = 0; f < mesh.getNbFaces(); f += 1) {
+      const a = fArUV[f * 4]; const b = fArUV[f * 4 + 1]; const c = fArUV[f * 4 + 2]; const d = fArUV[f * 4 + 3];
+      expected.push(P(a), P(b), P(c));
+      if (d !== 0xffffffff) expected.push(P(a), P(c), P(d));
+    }
+    const actual = [];
+    for (let i = 0; i < daT.length; i += 2) actual.push(`${daT[i].toFixed(4)},${daT[i + 1].toFixed(4)}`);
+    assert.deepEqual(actual, expected);
+  });
+
+  it('setAlreadyDrawArrays aliases the main arrays (documented hack)', () => {
+    const mesh = loadMesh(tetraOBJ);
+    mesh.setAlreadyDrawArrays();
+    assert.strictEqual(mesh.getVerticesDrawArrays(), mesh.getVertices());
+    assert.strictEqual(mesh.getNormalsDrawArrays(), mesh.getNormals());
   });
 });
