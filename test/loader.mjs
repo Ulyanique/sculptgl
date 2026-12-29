@@ -23,10 +23,14 @@ export async function resolve(specifier, context, next) {
     const esm = path.join(root, 'node_modules/gl-matrix/esm/index.js');
     return { url: pathToFileURL(esm).href, shortCircuit: true };
   }
+  if (specifier === 'yagui') {
+    // mirror the webpack alias (vendored sources, not the npm prebuild)
+    return { url: pathToFileURL(path.join(libRoot, 'yagui/yagui.js')).href, shortCircuit: true };
+  }
   const isBare = !specifier.startsWith('.') && !specifier.startsWith('/')
     && !specifier.startsWith('node:') && !specifier.startsWith('file:');
   if (isBare) {
-    for (const base of [srcRoot, libRoot]) {
+    for (const base of [srcRoot, libRoot, path.join(libRoot, 'yagui')]) {
       for (const candidate of [specifier, `${specifier}.js`, `${specifier}.glsl`]) {
         const file = path.join(base, candidate);
         if (existsSync(file)) {
@@ -39,6 +43,27 @@ export async function resolve(specifier, context, next) {
 }
 
 export async function load(url, context, next) {
+  if (url.includes('file-saver')) {
+    // CJS/UMD package without detectable named ESM export under Node
+    // (webpack interop provides it); only used on file-save paths.
+    return { format: 'module', source: 'export const saveAs = () => {}; export default { saveAs };', shortCircuit: true };
+  }
+  if (url.endsWith('/zip.js')) {
+    // zip.js is a UMD global script in lib/ (webpack interop provides
+    // the named `zip` export); only touched on zip export paths.
+    return { format: 'module', source: 'export const zip = { createWriter() {}, createReader() {}, createTextWriter() {}, createReadableWriter() {} };', shortCircuit: true };
+  }
+  if (url.includes('sketchfab-oauth2')) {
+    // UMD vendor script (no ESM default); the app only constructs it
+    // on Sketchfab export, which tests never trigger.
+    return { format: 'module', source: 'export default class SketchfabOAuth2Stub {}', shortCircuit: true };
+  }
+  if (url.endsWith('/lib/yagui/yagui.js')) {
+    // The real yagui graph touches document.styleSheets at import
+    // time; tests never construct the GUI, so a stub GuiMain keeps
+    // the module graph loadable under Node.
+    return { format: 'module', source: 'class GuiMainStub { constructor() {} } export default { GuiMain: GuiMainStub };', shortCircuit: true };
+  }
   const isAppSource = url.startsWith(srcUrl) || url.startsWith(libUrl);
   const isGlMatrixEsm = url.includes('gl-matrix/esm/');
   if (isAppSource || isGlMatrixEsm) {

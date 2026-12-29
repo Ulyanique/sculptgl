@@ -19,6 +19,9 @@ const makeElement = () => ({
 });
 
 globalThis.window = globalThis;
+globalThis.addEventListener = () => {};
+globalThis.removeEventListener = () => {};
+globalThis.requestAnimationFrame = () => 0;
 globalThis.location = { href: 'http://localhost:8080/', search: '', pathname: '/' };
 globalThis.document = {
   createElement: makeElement,

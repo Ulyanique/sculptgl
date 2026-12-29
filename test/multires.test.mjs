@@ -55,11 +55,6 @@ const findVert = (mesh, x, y, z) => {
   }
   return -1;
 };
-const vertPos = (mesh, i) => {
-  const v = mesh.getVertices();
-  return [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
-};
-
 // Closed-manifold audit over position pairs; returns Euler characteristic.
 function auditClosed(mesh) {
   const verts = mesh.getVertices();

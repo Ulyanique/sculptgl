@@ -211,8 +211,8 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 
 Крупнейшие файлы после Mesh: `worker/deflate.js` (вендорный zip,
 не трогать), `editing/MarchingCubes.js`
-(680, из них ~600 — таблицы), `Scene.js` (653),
-`SculptGL.js` (461). Decimation (502)
+(680, из них ~600 — таблицы), `Scene.js` (653).
+Decimation (502)
 уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
 Динамическая Subdivision (465) — так же: драйвер 147 + Split 241 +
 Fill 108 + Data 21. Мультирезная Subdivision (588) — драйвер 39 +
@@ -222,6 +222,9 @@ PickingRay 195 + PickingSphere 122 + PickingAlphas 111 + Gizmo (775) —
 Camera (581) — фасад 329 + CameraMatrices 145 + CameraControl 140 +
 CameraAnim 127 + CameraData 47. Reversion (580) — драйвер 41 +
 ReversionTopology 239 + ReversionData 174 + ReversionTagging 171.
+SculptGL (461) — фасад 253 + SculptGLDevice 154 + SculptGLTouch 132 +
+SculptGLFiles 48 (диспетчеризация через фасад сохранена: модули
+принимают инстанс явно и вызывают сиблинги только через него).
 CameraAnim 127 + CameraData 47 (диспетчеризация через фасад сохранена:
 все вызовы, включая delay и bind(this), идут через инстанс).
 PickingAlphaSample 74 (статики реестра реэкспортированы фасадом). Приоритет — по риску изменений, а не только размеру.
