@@ -34,8 +34,8 @@
 ### Поддерживаемость
 
 - [ ] Разделить `src/mesh/Mesh.js` — начато: выделены `MeshNeighborhood`
-      (кольца/нормали) и `VertexCacheOptimize` (Tipsy), 2347→1715 строк.
-      Осталось: кластеры октаэдра, DrawArrays и wireframe.
+      (кольца/нормали), `VertexCacheOptimize` (Tipsy) и `MeshOctree`
+      (октаэдр), 2347→1558 строк. Осталось: DrawArrays и wireframe.
 - [ ] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
       почистить или завести issues.
 - [ ] По мере касания файлов ужесточать ESLint в `src/` (сейчас warn-only).
@@ -57,7 +57,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 78 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 86 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -67,6 +67,6 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
-- [x] Декомпозиция Mesh.js: `MeshNeighborhood` + `VertexCacheOptimize`
-      выделены под характеристическими тестами (Mesh стал фасадом).
+- [x] Декомпозиция Mesh.js: `MeshNeighborhood`, `VertexCacheOptimize`
+      и `MeshOctree` выделены под характеристическими тестами.
 - [x] Полная документация: `docs/ARCHITECTURE.md` + `CONTRIBUTING.md`.

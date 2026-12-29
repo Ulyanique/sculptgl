@@ -155,3 +155,92 @@ describe('Mesh cache optimization', () => {
     assert.ok(Number.isFinite(score.ACTVR) && score.ACTVR > 0, `ACTVR ${score.ACTVR}`);
   });
 });
+
+describe('Mesh octree', () => {
+  const allFaceIds = (n) => [...Array(n).keys()];
+
+  // A sphere large enough to cover the whole mesh must collect every
+  // face exactly once — the core octree invariant (build, incremental
+  // remove/add and full rebuild all must preserve it).
+  const conservativeCollect = (mesh) =>
+    sorted(mesh.intersectSphere([0, 0, 0], 1e9));
+
+  const findVertexAt = (mesh, x, y, z) => {
+    const verts = mesh.getVertices();
+    for (let i = 0; i < mesh.getNbVertices(); i += 1) {
+      if (verts[i * 3] === x && verts[i * 3 + 1] === y && verts[i * 3 + 2] === z) return i;
+    }
+    return -1;
+  };
+
+  it('computeAabb returns exact vertex bounds', () => {
+    assert.deepEqual(loadMesh(cubeOBJ).computeAabb(), [-1, -1, -1, 1, 1, 1]);
+    assert.deepEqual(loadMesh(tetraOBJ).computeAabb(), [0, 0, 0, 1, 1, 1]);
+  });
+
+  it('root loose bound equals the mesh aabb after init', () => {
+    const mesh = loadMesh(cubeOBJ);
+    assert.deepEqual([...mesh.getLocalBound()], mesh.computeAabb());
+  });
+
+  it('intersectSphere with a huge sphere collects every face exactly once', () => {
+    const mesh = loadMesh(cubeOBJ);
+    assert.deepEqual(conservativeCollect(mesh), allFaceIds(mesh.getNbFaces()));
+    assert.equal(mesh.intersectSphere([100, 0, 0], 1).length, 0);
+  });
+
+  it('intersectRay hits faces through the cube and misses beside it', () => {
+    const mesh = loadMesh(cubeOBJ);
+    const hits = mesh.intersectRay([0, 0, 5], [0, 0, -1]);
+    assert.ok(hits.length > 0, 'ray through the cube should hit');
+    assert.ok([...hits].every((f) => f >= 0 && f < mesh.getNbFaces()));
+    assert.equal(new Set(hits).size, hits.length, 'face ids are unique');
+    assert.equal(mesh.intersectRay([10, 10, 5], [0, 0, -1]).length, 0);
+  });
+
+  it('incremental updateOctree keeps the collect-all invariant after small deformation', () => {
+    const mesh = loadMesh(cubeOBJ);
+    const v = findVertexAt(mesh, -1, -1, -1);
+    assert.ok(v >= 0);
+    const verts = mesh.getVertices();
+    verts[v * 3] = -0.8;
+    verts[v * 3 + 1] = -0.9;
+    verts[v * 3 + 2] = -0.7;
+    const faces = [...mesh.getFacesFromVertices([v])];
+    mesh.updateFacesAabbAndNormal(faces);
+    mesh.updateOctree(faces); // incremental remove/add path
+    assert.deepEqual(conservativeCollect(mesh), allFaceIds(mesh.getNbFaces()));
+  });
+
+  it('a face moved outside the root triggers a full octree rebuild', () => {
+    const mesh = loadMesh(cubeOBJ);
+    const v = findVertexAt(mesh, 1, 1, 1);
+    assert.ok(v >= 0);
+    const verts = mesh.getVertices();
+    verts[v * 3] = 12; // far outside the root aabb split
+    const faces = [...mesh.getFacesFromVertices([v])];
+    mesh.updateGeometry(faces); // updateOctreeAdd detects outside-root face
+    assert.deepEqual(mesh.computeAabb(), [-1, -1, -1, 12, 1, 1]);
+    assert.deepEqual(sorted(mesh.intersectSphere([5, 0, 0], 1e9)),
+      allFaceIds(mesh.getNbFaces()));
+    // a ray through the moved corner still collects faces there
+    assert.ok(mesh.intersectRay([12, 1, 5], [0, 0, -1]).length > 0);
+  });
+
+  it('balanceOctree drains leavesToUpdate and preserves the invariant', () => {
+    const mesh = loadMesh(cubeOBJ);
+    mesh.intersectSphere([0, 0, 0], 100, true); // collectLeaves populates the list
+    mesh.balanceOctree();
+    assert.equal(mesh.getLeavesToUpdate().length, 0);
+    assert.deepEqual(conservativeCollect(mesh), allFaceIds(mesh.getNbFaces()));
+  });
+
+  it('full computeOctree rebuild after mutation restores consistency', () => {
+    const mesh = loadMesh(cubeOBJ);
+    const v = findVertexAt(mesh, -1, 1, -1);
+    assert.ok(v >= 0);
+    mesh.getVertices()[v * 3 + 1] += 0.5;
+    mesh.updateGeometry(); // no args: full recompute incl. computeOctree
+    assert.deepEqual(conservativeCollect(mesh), allFaceIds(mesh.getNbFaces()));
+  });
+});
