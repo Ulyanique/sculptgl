@@ -52,20 +52,20 @@ ShaderPBR.uniformNames = ['uIblTransform', 'uTexture0', 'uAlbedo', 'uRoughness',
 Array.prototype.push.apply(ShaderPBR.uniformNames, ShaderBase.uniformNames.commonUniforms);
 
 ShaderPBR.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aNormal;',
-  'attribute vec3 aColor;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aNormal;',
+  'in vec3 aColor;',
+  'in vec3 aMaterial;',
   ShaderBase.strings.vertUniforms,
   'uniform float uRoughness;',
   'uniform float uMetallic;',
   'uniform vec3 uAlbedo;',
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying vec3 vAlbedo;',
-  'varying float vRoughness;',
-  'varying float vMetallic;',
-  'varying float vMasking;',
+  'out vec3 vVertex;',
+  'out vec3 vNormal;',
+  'out vec3 vAlbedo;',
+  'out float vRoughness;',
+  'out float vMetallic;',
+  'out float vMasking;',
   'void main() {',
   '  vAlbedo = uAlbedo.x >= 0.0 ? uAlbedo : aColor;',
   '  vRoughness = uRoughness >= 0.0 ? uRoughness : aMaterial.x;',
@@ -81,11 +81,11 @@ ShaderPBR.vertex = [
 ].join('\n');
 
 ShaderPBR.fragment = [
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying vec3 vAlbedo;',
-  'varying float vRoughness;',
-  'varying float vMetallic;',
+  'in vec3 vVertex;',
+  'in vec3 vNormal;',
+  'in vec3 vAlbedo;',
+  'in float vRoughness;',
+  'in float vMetallic;',
   'uniform float uAlpha;',
   ShaderBase.strings.fragColorUniforms,
   ShaderBase.strings.fragColorFunction,
@@ -99,7 +99,7 @@ ShaderPBR.fragment = [
   '  vec3 specular = mix( vec3(0.04), linColor, vMetallic);',
   '',
   '  vec3 color = uExposure * computeIBL_UE4( normal, -normalize(vVertex), albedo, roughness, specular );',
-  '  gl_FragColor = encodeFragColor(color, uAlpha);',
+  '  pc_fragColor = encodeFragColor(color, uAlpha);',
   '}'
 ].join('\n');
 

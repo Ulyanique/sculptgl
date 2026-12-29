@@ -16,6 +16,14 @@ test('loads the app and renders a non-blank scene', async ({ page }) => {
   const sculptGLType = await page.evaluate(() => typeof window.SculptGL);
   assert.equal(sculptGLType, 'function');
 
+  // The app renders with a WebGL2 context (GLSL ES 3.00 shaders);
+  // SwiftShader provides WebGL2 in headless CI.
+  const hasWebGL2 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    return canvas.getContext('webgl2') !== null;
+  });
+  assert.equal(hasWebGL2, true, 'WebGL2 context unavailable');
+
   // Let the initial render present, then screenshot the composited page.
   await page.waitForTimeout(1500);
   const shot = await page.screenshot();

@@ -76,7 +76,7 @@ class Rtt {
     this._invSize[1] = 1.0 / height;
 
     gl.bindTexture(gl.TEXTURE_2D, this._texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, this._type, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, WebGLCaps.internalFormatForType(this._type), width, height, 0, gl.RGBA, this._type, null);
 
     var filter = this._filterNearest ? gl.NEAREST : gl.LINEAR;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);

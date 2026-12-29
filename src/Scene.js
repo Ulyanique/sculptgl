@@ -367,9 +367,12 @@ class Scene {
     };
 
     var canvas = document.getElementById('canvas');
-    var gl = this._gl = canvas.getContext('webgl', attributes) || canvas.getContext('experimental-webgl', attributes);
+    // WebGL2 only: GLSL ES 3.00 shaders, core uint indices / half-float
+    // textures. Every browser in the browserslist `defaults` target
+    // (Chrome/Edge/Firefox/Safari >= 15) provides WebGL2.
+    var gl = this._gl = canvas.getContext('webgl2', attributes);
     if (!gl) {
-      window.alert('Could not initialise WebGL. No WebGL, no SculptGL. Sorry.');
+      window.alert('Could not initialise WebGL2. No WebGL2, no SculptGL. Sorry.');
       return;
     }
 
@@ -379,7 +382,10 @@ class Scene {
 
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    // Removed in WebGL2 (sRGB is selected via internalformat instead);
+    // setting an unknown pname would only raise INVALID_ENUM warnings.
+    if (gl.UNPACK_COLORSPACE_CONVERSION_WEBGL !== undefined)
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
 
     gl.disable(gl.CULL_FACE);
     gl.frontFace(gl.CCW);

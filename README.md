@@ -65,7 +65,7 @@ Project layout
 - `src/mesh/` — mesh data, dynamic/multiresolution meshes, subdivision, decimation.
 - `src/editing/` — sculpting tools (`tools/`), remeshing (marching cubes / surface nets), UV hole filling, gizmo.
 - `src/files/` — import/export: OBJ, STL, PLY, SGL, plus Sketchfab/Sculpteo/Materialise upload.
-- `src/render/` — WebGL shaders (`shaders/`, GLSL inlined via webpack `asset/source`).
+- `src/render/` — WebGL2 shaders (`shaders/`, GLSL ES 3.00 inlined via webpack `asset/source`).
 - `src/gui/` — UI panels (yagui) and translations (`tr/`, 10 locales).
 - `src/states/` — undo/redo state stack.
 - `app/` — static assets (CSS, matcaps, environments, worker scripts). Built

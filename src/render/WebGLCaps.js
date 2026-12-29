@@ -20,7 +20,7 @@ WebGLCaps.checkRTTSupport = function (typeFloat, typeTexture) {
   // setup the texture
   var texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, typeFloat, null);
+  gl.texImage2D(gl.TEXTURE_2D, 0, WebGLCaps.internalFormatForType(typeFloat), 2, 2, 0, gl.RGBA, typeFloat, null);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, typeTexture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, typeTexture);
 
@@ -58,14 +58,40 @@ WebGLCaps.getWebGLExtension = function (str) {
 WebGLCaps.getWebGLExtensions = function () {
   return WebGLCaps._webGLExtensions;
 };
+// WebGL2 drivers (ANGLE) reject unsized RGBA internalformat combined
+// with float/half-float types; float textures need sized internalformats.
+WebGLCaps.internalFormatForType = function (type) {
+  var gl = WebGLCaps._gl;
+  if (!gl) return 0x1908; // gl.RGBA before init
+  if (type === WebGLCaps.HALF_FLOAT && gl.RGBA16F !== undefined) return gl.RGBA16F;
+  if (type === gl.FLOAT && gl.RGBA32F !== undefined) return gl.RGBA32F;
+  return gl.RGBA;
+};
+
+WebGLCaps.isWebGL2 = function (gl) {
+  return typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+};
+
 WebGLCaps.initWebGLExtensions = function (gl) {
   WebGLCaps._gl = gl;
+  // WebGL1's OES_texture_half_float type enum (0x8D61) is invalid in
+  // WebGL2, where the type is plain HALF_FLOAT (0x140B).
+  if (gl.HALF_FLOAT !== undefined) WebGLCaps.HALF_FLOAT = WebGLCaps.HALF_FLOAT_OES = gl.HALF_FLOAT;
   var supported = gl.getSupportedExtensions();
   var ext = WebGLCaps._webGLExtensions;
   // we load all the extensions
   for (var i = 0, len = supported.length; i < len; ++i) {
     var sup = supported[i];
     ext[sup] = gl.getExtension(sup);
+  }
+  // WebGL2 makes several WebGL1 extensions core; synthesize them so the
+  // hasRTT* / OES_element_index_uint feature checks keep working
+  // (linear filtering of float textures stays extension-gated, as spec'd).
+  if (WebGLCaps.isWebGL2(gl)) {
+    ext.OES_element_index_uint = ext.OES_element_index_uint || {};
+    ext.OES_texture_half_float = ext.OES_texture_half_float || {};
+    ext.OES_texture_float = ext.OES_texture_float || {};
+    ext.OES_standard_derivatives = ext.OES_standard_derivatives || {};
   }
 };
 

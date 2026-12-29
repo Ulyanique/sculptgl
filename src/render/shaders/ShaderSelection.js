@@ -12,7 +12,7 @@ ShaderSelection.activeAttributes = {
 ShaderSelection.uniformNames = ['uMVP', 'uColor'];
 
 ShaderSelection.vertex = [
-  'attribute vec3 aVertex;',
+  'in vec3 aVertex;',
   'uniform mat4 uMVP;',
   'void main() {',
   '  gl_Position = uMVP * vec4(aVertex, 1.0);',
@@ -22,7 +22,7 @@ ShaderSelection.vertex = [
 ShaderSelection.fragment = [
   'uniform vec3 uColor;',
   'void main() {',
-  '  gl_FragColor = vec4(uColor, 1.0);',
+  '  pc_fragColor = vec4(uColor, 1.0);',
   '}'
 ].join('\n');
 

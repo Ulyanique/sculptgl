@@ -12,8 +12,8 @@ ShaderBlur.attributes = {};
 ShaderBlur.uniformNames = ['uTexture0', 'uInvSize'];
 
 ShaderBlur.vertex = [
-  'attribute vec2 aVertex;',
-  'varying vec2 vTexCoord;',
+  'in vec2 aVertex;',
+  'out vec2 vTexCoord;',
   'void main() {',
   '  vTexCoord = aVertex * 0.5 + 0.5;',
   '  gl_Position = vec4(aVertex, 0.5, 1.0);',
@@ -22,24 +22,24 @@ ShaderBlur.vertex = [
 
 ShaderBlur.fragment = [
   'uniform sampler2D uTexture0;',
-  'varying vec2 vTexCoord;',
+  'in vec2 vTexCoord;',
   'uniform vec2 uInvSize;',
   ShaderBase.strings.colorSpaceGLSL,
   'void main() {',
   '    const int KER_SIZE = 8;',
-  '    vec4 avg = texture2D(uTexture0, vTexCoord);',
+  '    vec4 avg = texture(uTexture0, vTexCoord);',
   '    if (avg.a < 0.1) {',
   '        for (int i = -KER_SIZE; i <= KER_SIZE; ++i) {',
   '            for (int j = -KER_SIZE; j <= KER_SIZE; ++j) {',
   '                if (i == 0 && j == 0) continue;',
-  '                vec4 fetch = texture2D(uTexture0, vTexCoord + vec2(i, j) * uInvSize);',
+  '                vec4 fetch = texture(uTexture0, vTexCoord + vec2(i, j) * uInvSize);',
   '                avg.rgb += sRGBToLinear(fetch.rgb) * fetch.a;',
   '                avg.a += fetch.a;',
   '            }',
   '        }',
   '        avg.rgb = avg.a == 0.0 ? vec3(0.0) : linearTosRGB(avg.rgb / avg.a);',
   '    }',
-  '    gl_FragColor = vec4(avg.rgb, 1.0);',
+  '    pc_fragColor = vec4(avg.rgb, 1.0);',
   '}'
 ].join('\n');
 

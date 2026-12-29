@@ -13,17 +13,17 @@ ShaderUV.uniformNames = ['uTexture0', 'uAlbedo'];
 Array.prototype.push.apply(ShaderUV.uniformNames, ShaderBase.uniformNames.commonUniforms);
 
 ShaderUV.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aNormal;',
-  'attribute vec3 aColor;',
-  'attribute vec2 aTexCoord;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aNormal;',
+  'in vec3 aColor;',
+  'in vec2 aTexCoord;',
+  'in vec3 aMaterial;',
   ShaderBase.strings.vertUniforms,
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying vec3 vColor;',
-  'varying vec2 vTexCoord;',
-  'varying float vMasking;',
+  'out vec3 vVertex;',
+  'out vec3 vNormal;',
+  'out vec3 vColor;',
+  'out vec2 vTexCoord;',
+  'out float vMasking;',
   'uniform vec3 uAlbedo;',
   'void main() {',
   '  vColor = uAlbedo.x >= 0.0 ? uAlbedo : aColor;',
@@ -40,16 +40,16 @@ ShaderUV.vertex = [
 
 ShaderUV.fragment = [
   'uniform sampler2D uTexture0;',
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying vec3 vColor;',
-  'varying vec2 vTexCoord;',
+  'in vec3 vVertex;',
+  'in vec3 vNormal;',
+  'in vec3 vColor;',
+  'in vec2 vTexCoord;',
   'uniform float uAlpha;',
   ShaderBase.strings.fragColorUniforms,
   ShaderBase.strings.fragColorFunction,
   'void main() {',
-  '  vec3 color = sRGBToLinear(texture2D(uTexture0, vTexCoord).rgb) * sRGBToLinear(vColor);',
-  '  gl_FragColor = encodeFragColor(color, uAlpha);',
+  '  vec3 color = sRGBToLinear(texture(uTexture0, vTexCoord).rgb) * sRGBToLinear(vColor);',
+  '  pc_fragColor = encodeFragColor(color, uAlpha);',
   '}'
 ].join('\n');
 

@@ -13,8 +13,8 @@ ShaderContour.attributes = {};
 ShaderContour.uniformNames = ['uTexture0', 'uColor', 'uInvSize'];
 
 ShaderContour.vertex = [
-  'attribute vec2 aVertex;',
-  'varying vec2 vTexCoord;',
+  'in vec2 aVertex;',
+  'out vec2 vTexCoord;',
   'void main() {',
   '  vTexCoord = aVertex * 0.5 + 0.5;',
   '  gl_Position = vec4(aVertex, 0.0, 1.0);',
@@ -22,17 +22,16 @@ ShaderContour.vertex = [
 ].join('\n');
 
 ShaderContour.fragment = [
-  '#extension GL_OES_standard_derivatives : enable',
   'uniform sampler2D uTexture0;',
   'uniform vec4 uColor;',
-  'varying vec2 vTexCoord;',
+  'in vec2 vTexCoord;',
   'uniform vec2 uInvSize;',
   outlineGLSL,
   ShaderBase.strings.colorSpaceGLSL,
   'void main() {',
   '  float mag = outlineDistance(vTexCoord, uTexture0, uInvSize);',
   '  if (mag < 1.5) discard;',
-  '  gl_FragColor = vec4(sRGBToLinear(uColor.rgb) * uColor.a, uColor.a);',
+  '  pc_fragColor = vec4(sRGBToLinear(uColor.rgb) * uColor.a, uColor.a);',
   '}'
 ].join('\n');
 

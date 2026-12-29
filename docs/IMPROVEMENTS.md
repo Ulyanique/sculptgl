@@ -110,10 +110,16 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P2 — платформа и производительность
 
-8. **Переход на WebGL2**: `Scene.js` берёт `getContext('webgl')` —
-   WebGL1 заморожен, на части платформ deprecated. Путь: feature-detect
-   `webgl2` с фолбэком, GLSL ES 3.0 (`#version 300 es`, `in/out` вместо
-   `attribute/varying`). Это самый большой кусок работы, делать отдельным PR.
+8. ~~**Переход на WebGL2**~~ ✅ сделано: контекст `webgl2`, все шейдеры в GLSL ES 3.00
+   (in/out, texture, явный fragment output), derivatives — core, caps
+   синтезируют core-расширения WebGL1, float-RTT на sized internalformat.
+   Проверка — настоящий headless Chromium (SwiftShader, бинарь из npm-пакета
+   `@sparticuz/chromium`, локально, не в зависимостях): дефолтный рендер
+   побайтно совпал со снимком WebGL1, материалы PBR/Normal/UV/Matcap,
+   окружения, Paint и Wireframe компилируются без предупреждений.
+   Не прогнаны через UI только Contour/Selection шейдеры (конверсия
+   механическая, та же схема). WebGL1 в песочнице больше не поддерживается —
+   нужен WebGL2 (покрыт browserslist `defaults`, Safari ≥15).
 9. ~~**`browserslist` + цели для `@babel/preset-env`**~~ ✅ сделано:
    `browserslist: ["defaults"]` (запрос `supports es-module` не завёлся —
    в дереве babel-loader лежит старый browserslist без feature-запросов).

@@ -30,6 +30,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Migrated rendering from WebGL1 to **WebGL2** (GLSL ES 3.00): all shaders
+  converted (`attribute`→`in`, `varying`→`in`/`out`, `texture2D`→`texture`,
+  explicit `layout(location = 0) out vec4 pc_fragColor;`), derivatives are
+  core now, core uint indices / half-float caps synthesized in WebGLCaps,
+  float RTT textures use sized internalformats. Verified in headless
+  Chromium (SwiftShader): default render is pixel-identical to the WebGL1
+  build; PBR/Normal/UV/Matcap materials, env backgrounds, paint stroke and
+  wireframe mode all compile and render with no GL warnings.
+
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer
