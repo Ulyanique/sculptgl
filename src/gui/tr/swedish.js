@@ -208,7 +208,10 @@ var TR = {
 
   alphaNone: 'Ingen',
   alphaSquare: 'Fyrkant',
-  alphaSkin: 'Hud'
+  alphaSkin: 'Hud',
+  remeshTitleMC: 'Voxel-remeshing (manifold tris)',
+  remeshRemeshMC: 'Bygg om mesh',
+  remeshSmoothingMC: 'Mjuka upp topologin'
 };
 
 export default TR;

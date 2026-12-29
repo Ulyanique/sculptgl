@@ -208,7 +208,10 @@ var TR = {
 
   alphaNone: 'Hiç Biri',
   alphaSquare: 'Kare',
-  alphaSkin: 'Deri'
+  alphaSkin: 'Deri',
+  remeshTitleMC: 'Voksel Remeshing (manifold tris)',
+  remeshRemeshMC: 'Remesh',
+  remeshSmoothingMC: 'Topolojiyi rahatlat'
 };
 
 export default TR;

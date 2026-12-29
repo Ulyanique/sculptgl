@@ -208,7 +208,11 @@ var TR = {
 
   alphaNone: '無',
   alphaSquare: '方塊',
-  alphaSkin: '皮膚'
+  alphaSkin: '皮膚',
+  sceneDelete: '刪除選取範圍',
+  remeshTitleMC: '立體像素網面重構 (manifold tris)',
+  remeshRemeshMC: '網面重構',
+  remeshSmoothingMC: '放鬆拓撲'
 };
 
 export default TR;

@@ -208,7 +208,10 @@ var TR = {
 
   alphaNone: 'Нет',
   alphaSquare: 'Квадрат',
-  alphaSkin: 'Кожа'
+  alphaSkin: 'Кожа',
+  remeshTitleMC: 'Воксельный ремешинг (manifold tris)',
+  remeshRemeshMC: 'Перестроить',
+  remeshSmoothingMC: 'Сглаживание топологии'
 };
 
 export default TR;

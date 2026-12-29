@@ -35,7 +35,10 @@ Scripts
 | `npm run server`     | Serve the already-built `app/` on port 8080 (no rebuild)            |
 | `npm run build`      | One-shot development build into `app/`                              |
 | `npm run release`    | Production build (minified, Babel) — output is `app/`               |
-| `npm run smoke` / `npm test` | Smoke-check the built `app/` (run a build first)            |
+| `npm run smoke`      | Smoke-check the built `app/` (run a build first)                    |
+| `npm run test:unit`  | Unit tests (`node --test`): geometry, utils, OBJ/STL round-trips, i18n parity |
+| `npm test`           | Smoke check + unit tests                                            |
+| `npm run lint`       | ESLint (flat config; strict for `tools/`+`test/`, warn-only for legacy `src/`) |
 | `npm run website`    | Website variant build (internal; produces the deployed page)        |
 
 A ready-to-add CI workflow (Node 20/22: `npm ci`, dev + release builds,

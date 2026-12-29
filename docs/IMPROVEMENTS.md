@@ -53,6 +53,17 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 | Сгенерированные `app/authSuccess.html` и `app/sculptgl.js.LICENSE.txt` выведены из git (в `.gitignore`) | release-сборка больше не пачкает рабочее дерево |
 | README переписан | одна команда запуска, таблица скриптов, карта проекта |
 
+Следом в той же ветке (P1-срез, второй коммит):
+
+| Изменение | Зачем |
+| --- | --- |
+| Юнит-тесты на `node:test` (`test/*.test.mjs`, 35 тестов) + ESM-loader `test/loader.mjs`, повторяющий webpack-резолв (алиасы `src/`, GLSL как строки, ESM-сборка gl-matrix) | геометрия, утилиты, OBJ/STL roundtrip (ascii+binary), всё без WebGL и без новых рантайм-зависимостей |
+| Заполнены пропущенные ключи переводов (remeshMC ×6 локалей, `sceneDelete`, `sceneResetConfirm` в ja) | раньше GUI молча падал в английский фолбэк |
+| Тест паритета i18n: равенство набора ключей всех локалей + все `TR('…')` из кода есть в английском | пропуски переводов больше не появляются молча |
+| ESLint 10 (flat config `eslint.config.mjs`), `.jshintrc` удалён | новый код — строго; легаси `src/` — warn-only: сейчас 0 errors / 92 warnings (75 — `eqeqeq` в воркере `deflate.js`) |
+| `browserslist: ["defaults"]` в package.json (preset-env подхватывает сам) | release-бандл 563 → 461 KiB (−18%) |
+| Удалён мёртвый скрипт `webad` и `tools/index.webad.html` | webpack его никогда не обрабатывал: падал в dev-индекс |
+
 Остаточные аудит-предупреждения (18) сидят почти все в дереве
 `electron`/`electron-packager` (11.x) — см. P1 ниже. CI ставит зависимости
 с `--ignore-scripts`, потому что бинарь Electron не нужен веб-сборке.
@@ -61,17 +72,12 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P1 — тесты и качество (следующий PR)
 
-1. **Юнит-тесты без WebGL** на чистом node-тестере (`node:test`, без новых
-   зависимостей): `math3d/Geometry`, `Picking` на синтетических меша́х,
-   roundtrip импорт→экспорт для OBJ/STL/PLY (ascii+binary фикстуры в
-   `test/fixtures/`). Это ловит 80% регрессий парсеров и топологии.
+1. ~~**Юнит-тесты без WebGL**~~ ✅ сделано: `node:test`, геометрия/утилиты/OBJ/STL-roundtrip/i18n — 35 тестов. Осталось: `Picking` на синтетических меша́х и PLY roundtrip.
 2. **Headless e2e**: Playwright + SwiftShader — страница открывается,
    canvas непустой (проверка дисперсии пикселей скриншота), клик кистью
    меняет меш. Существующий smoke-скрипт — заготовка под это.
-3. **ESLint (flat config)** вместо лежачих `.jshintrc`/`.jsbeautifyrc`,
-   удалить оба легаси-конфига; постепенно `var` → `const/let` в меняемых файлах.
-4. **Проверка паритета переводов**: скрипт, сверяющий ключи всех 10 локалей
-   с английским словарём (простой подсчёт строк с `:` уже показывает расхождения).
+3. ~~**ESLint (flat config)**~~ ✅ сделано (`eslint.config.mjs`, `.jshintrc` удалён; `.jsbeautifyrc` оставлен — это форматирование редактора, не линт). Дальше: постепенно поднимать строгость для `src/` и `var` → `const/let` в меняемых файлах.
+4. ~~**Проверка паритета переводов**~~ ✅ сделано тестом; пропущенные ключи заполнены. Отдельно: японская локаль на ~116 ключей — `null`-заглушки (фолбэк на английский), переводить — отдельная задача.
 
 ### P1 — зависимости с риском
 
@@ -92,10 +98,10 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
    WebGL1 заморожен, на части платформ deprecated. Путь: feature-detect
    `webgl2` с фолбэком, GLSL ES 3.0 (`#version 300 es`, `in/out` вместо
    `attribute/varying`). Это самый большой кусок работы, делать отдельным PR.
-9. **`browserslist` + цели для `@babel/preset-env`**: сейчас в release
-   пресеты без целей → транспайлится вообще всё. Задать
-   `targets: { browsers: [...] }` — бандл станет меньше, код чище.
-10. **Бандл 563 KiB (release)**: webpack уже ворнит. Кандидаты на lazy-load
+9. ~~**`browserslist` + цели для `@babel/preset-env`**~~ ✅ сделано:
+   `browserslist: ["defaults"]` (запрос `supports es-module` не завёлся —
+   в дереве babel-loader лежит старый browserslist без feature-запросов).
+10. **Бандл 461 KiB (release)**: webpack всё ещё ворнит. Кандидаты на lazy-load
     (`import()`): экспортёры/импортёры, переводы (71 KiB), загрузки в
     Sketchfab/Sculpteo. Оценка эффекта — smoke-скриптом по размеру.
 11. **Ремешинг в Web Worker**: `Remesh`/`MarchingCubes` — тяжёлый синхронный
@@ -117,9 +123,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 15. **TODO-шлейф**: `HoleFilling.js` («stupid naive hole filling»),
     `StateDynamic.js` (полный апдейт топологии вместо локального),
     `Remesh.js` — почистить или завести issues.
-16. **Мёртвый вариант `webad`**: скрипт `npm run webad` есть, но
-    `webpack.config.js` его не обрабатывает (падает в dev-index), а
-    `tools/index.webad.html` не используется. Документировать или удалить.
+16. ~~**Мёртвый вариант `webad`**~~ ✅ удалён (скрипт + `tools/index.webad.html`).
 
 ### P3 — UX, доступность, безопасность
 
@@ -141,5 +145,6 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 | Lockfile в репо | 3 (yarn+npm+pnpm) | 1 (`package-lock.json`) |
 | `npm audit` | 37 (6 critical) | 18 (2 critical, дерево electron) |
 | Runtime-зависимости | 6 (вкл. raw-loader, http-server) | 4 |
-| CI / тесты | нет | smoke в репо; GH Actions workflow приложен к PR |
-| Release-бандл | не собирался на совр. Node | 563 KiB |
+| CI / тесты | нет | smoke + 35 юнит-тестов в репо; GH Actions workflow приложен к PR |
+| Lint | нет (легаси `.jshintrc`) | ESLint 10: 0 errors / 92 warnings |
+| Release-бандл | не собирался на совр. Node | 461 KiB (было 563 KiB до browserslist) |

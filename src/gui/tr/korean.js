@@ -208,7 +208,10 @@ var TR = {
 
   alphaNone: null,
   alphaSquare: null,
-  alphaSkin: null
+  alphaSkin: null,
+  remeshTitleMC: '복셀 리메싱 (manifold tris)',
+  remeshRemeshMC: '리메시',
+  remeshSmoothingMC: '토폴로지 완화'
 };
 
 export default TR;

@@ -206,7 +206,12 @@ var TR = {
 
   alphaNone: null,
   alphaSquare: null,
-  alphaSkin: null
+  alphaSkin: null,
+  sceneResetConfirm: 'シーンをクリアしてもよろしいですか？',
+  sceneDelete: '選択を削除',
+  remeshTitleMC: 'ボクセルリメッシュ (manifold tris)',
+  remeshRemeshMC: 'リメッシュ',
+  remeshSmoothingMC: 'トポロジーを緩和'
 };
 
 export default TR;
