@@ -6,6 +6,7 @@
   <meta name='description' content='SculptGL is a small sculpting application powered by JavaScript and webGL.'>
   <meta name='author' content='stéphane GINIER'>
   <meta name='mobile-web-app-capable' content='yes'>
+  <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'>
   <meta name='apple-mobile-web-app-capable' content='yes'>
 
   <title> SculptGL - A WebGL sculpting app </title>
@@ -37,7 +38,7 @@
   <input type='file' id='matcapopen' style='display: none' />
 
   <div id='viewport'>
-    <canvas id='canvas'></canvas>
+    <canvas id='canvas' aria-label='SculptGL 3D sculpting viewport' role='application'></canvas>
   </div>
 
   <script src='sculptgl.js'></script>

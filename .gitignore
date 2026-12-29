@@ -19,3 +19,7 @@ node_modules
 *.hdr
 tools/*.png
 tools/dist
+
+# Playwright artifacts
+test-results/
+playwright-report/

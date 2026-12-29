@@ -39,6 +39,7 @@ Scripts
 | `npm run test:unit`  | Unit tests (`node --test`): geometry, utils, OBJ/STL round-trips, i18n parity |
 | `npm test`           | Smoke check + unit tests                                            |
 | `npm run lint`       | ESLint (flat config; strict for `tools/`+`test/`, warn-only for legacy `src/`) |
+| `npm run test:e2e`   | Playwright browser test (one-time `npx playwright install chromium`) |
 | `npm run website`    | Website variant build (internal; produces the deployed page)        |
 
 A ready-to-add CI workflow (Node 20/22: `npm ci`, dev + release builds,
@@ -46,13 +47,14 @@ smoke check) is attached to the PR that introduces this toolchain — it
 could not be pushed by the automation token (missing `workflows`
 permission), so add it as `.github/workflows/ci.yml` when enabling CI.
 
-For the standalone (Electron) build — legacy, see
-[docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md):
+For the standalone (Electron 45) build:
 
 ```
-npm install electron electron-packager   # if not present
-npm run standalone
+npm run standalone   # packages win32 x64 into standalone/SculptGL-win32-x64/
 ```
+
+Electron and `@electron/packager` are regular devDependencies; the first
+packaging run downloads the Electron binary for the target platform.
 
 Project layout
 --------------

@@ -127,8 +127,15 @@ var readHeader = function (buffer) {
   var i = 0;
   var split;
 
+  // Not a PLY file (missing magic): bail out with no elements instead of
+  // walking off the end of the line array looking for end_header.
+  if (!lines.length || lines[0].trim() !== 'ply') {
+    return infos;
+  }
+
   while (true) {
     var line = lines[i++];
+    if (line === undefined) break; // truncated header: no end_header
     infos.offsetOctet += line.length + 1;
     infos.offsetLine = i;
 
@@ -146,7 +153,7 @@ var readHeader = function (buffer) {
         properties: []
       });
 
-    } else if (line.startsWith('property')) {
+    } else if (line.startsWith('property') && infos.elements.length) {
 
       split = line.split(/\s+/);
       var isList = split[1] === 'list';
@@ -264,6 +271,11 @@ var readBinaryVertex = function (element, infos, vAr, cAr) {
 var readElementVertex = function (element, infos) {
 
   prepareElements(element, infos);
+
+  // Truncated/corrupt headers may declare a vertex element without the
+  // x/y/z properties; there is nothing to read vertices from.
+  var propsCheck = element.objProperties;
+  if (!propsCheck.x || !propsCheck.y || !propsCheck.z) return;
 
   var vAr = infos.vertices = new Float32Array(element.count * 3);
   var cAr;
@@ -393,9 +405,13 @@ Import.importPLY = function (buffer, gl) {
   }
 
   var mesh = new MeshStatic(gl);
-  mesh.setVertices(infos.vertices);
-  mesh.setFaces(infos.faces);
-  mesh.setColors(infos.colors);
+  // Guards: corrupt/truncated files may legitimately have no vertex or
+  // face element parsed; MeshData defaults to empty arrays then.
+  if (infos.vertices) mesh.setVertices(infos.vertices);
+  else mesh.setVertices(new Float32Array(0));
+  if (infos.faces) mesh.setFaces(infos.faces);
+  else mesh.setFaces(new Uint32Array(0));
+  if (infos.colors) mesh.setColors(infos.colors);
   return [mesh];
 };
 

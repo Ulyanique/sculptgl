@@ -5,6 +5,8 @@ import ImportOBJ from '../src/files/ImportOBJ.js';
 import ExportOBJ from '../src/files/ExportOBJ.js';
 import ImportSTL from '../src/files/ImportSTL.js';
 import ExportSTL from '../src/files/ExportSTL.js';
+import ImportPLY from '../src/files/ImportPLY.js';
+import ExportPLY from '../src/files/ExportPLY.js';
 import Utils from '../src/misc/Utils.js';
 
 const TRI_INDEX = Utils.TRI_INDEX; // sentinel marking triangle faces
@@ -106,5 +108,94 @@ describe('STL export', () => {
     const out = await ExportSTL.exportBinarySTL(meshes).arrayBuffer();
     assert.equal(out.byteLength, 84 + 50);
     assert.equal(new DataView(out).getUint32(80, true), 1);
+  });
+});
+
+describe('PLY export/import round-trip', () => {
+  // mergeArrays may reorder vertices, so compare geometry as sets:
+  // sorted vertex positions, and faces as sorted triples of positions.
+  const geometryOf = (mesh) => {
+    const v = mesh.getVertices();
+    const f = mesh.getFaces();
+    const pos = (i) => [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]].join(',');
+    const vertices = [];
+    for (let i = 0; i < v.length / 3; ++i) vertices.push(pos(i));
+    const faces = [];
+    for (let i = 0; i < f.length; i += 4) {
+      faces.push([pos(f[i]), pos(f[i + 1]), pos(f[i + 2])].sort().join('|'));
+    }
+    return { vertices: vertices.sort(), faces: faces.sort() };
+  };
+
+  it('ASCII PLY preserves geometry', async () => {
+    const meshes = ImportOBJ.importOBJ(TETRA_OBJ, null);
+    meshes[0].init();
+    const text = await ExportPLY.exportAsciiPLY(meshes).text();
+    assert.match(text, /^ply\nformat ascii 1\.0/m);
+    assert.match(text, /^element vertex 4$/m);
+    assert.match(text, /^element face 4$/m);
+
+    const back = ImportPLY.importPLY(new TextEncoder().encode(text).buffer, null);
+    assert.deepEqual(geometryOf(back[0]), geometryOf(meshes[0]));
+  });
+
+  it('binary PLY re-imports with the same geometry', async () => {
+    const meshes = ImportOBJ.importOBJ(TETRA_OBJ, null);
+    meshes[0].init();
+    const blob = ExportPLY.exportBinaryPLY(meshes);
+    const buffer = await blob.arrayBuffer();
+    const header = new TextDecoder().decode(buffer.slice(0, 64));
+    assert.match(header, /^ply\nformat binary_little_endian/);
+
+    const back = ImportPLY.importPLY(buffer, null);
+    assert.deepEqual(geometryOf(back[0]), geometryOf(meshes[0]));
+  });
+
+  it('parses a hand-written ASCII PLY', () => {
+    const ply = [
+      'ply',
+      'format ascii 1.0',
+      'element vertex 3',
+      'property float x',
+      'property float y',
+      'property float z',
+      'element face 1',
+      'property list uchar int vertex_indices',
+      'end_header',
+      '0 0 0',
+      '2 0 0',
+      '0 3 0',
+      '3 0 1 2'
+    ].join('\n');
+    const meshes = ImportPLY.importPLY(new TextEncoder().encode(ply).buffer, null);
+    assert.deepEqual(Array.from(meshes[0].getVertices()), [0, 0, 0, 2, 0, 0, 0, 3, 0]);
+    assert.deepEqual(Array.from(meshes[0].getFaces()), [0, 1, 2, TRI_INDEX]);
+  });
+});
+
+describe('malformed input robustness', () => {
+  // Importers run on user-dropped files; they must degrade to an empty
+  // mesh instead of throwing (these cases crashed before the guards).
+  it('OBJ: empty and garbage input yields an empty mesh, no throw', () => {
+    assert.equal(ImportOBJ.importOBJ('', null)[0].getVertices().length, 0);
+    assert.equal(ImportOBJ.importOBJ('hello\nworld\nf 1 2 3', null)[0].getVertices().length, 0);
+  });
+
+  it('STL: buffers shorter than the binary preamble do not throw', () => {
+    assert.equal(ImportSTL.importSTL(new ArrayBuffer(0), null)[0].getVertices().length, 0);
+    const garbage = new TextEncoder().encode('not an stl').buffer;
+    assert.equal(ImportSTL.importSTL(garbage, null)[0].getVertices().length, 0);
+    // truncated 84-byte binary header with a bogus count
+    const truncated = new ArrayBuffer(84);
+    new DataView(truncated).setUint32(80, 7, true);
+    assert.equal(ImportSTL.importSTL(truncated, null)[0].getVertices().length, 0);
+  });
+
+  it('PLY: empty, garbage and header-less input yields an empty mesh', () => {
+    assert.equal(ImportPLY.importPLY(new ArrayBuffer(0), null)[0].getVertices().length, 0);
+    const garbage = new TextEncoder().encode('garbage\nmore garbage').buffer;
+    assert.equal(ImportPLY.importPLY(garbage, null)[0].getVertices().length, 0);
+    const noEndHeader = new TextEncoder().encode('ply\nformat ascii 1.0\nelement vertex 1\n').buffer;
+    assert.equal(ImportPLY.importPLY(noEndHeader, null)[0].getVertices().length, 0);
   });
 });

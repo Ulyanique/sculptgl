@@ -14,22 +14,24 @@
     "defaults"
   ],
   "dependencies": {
-    "file-saver": "^2.0.2",
-    "gl-matrix": "^3.1.0",
+    "electron-window-state": "^5.0.3",
+    "file-saver": "^2.0.5",
+    "gl-matrix": "^3.4.4",
     "yagui": "^2.0.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.21",
-    "@babel/preset-env": "^7.29.20",
-    "babel-loader": "^9.2.1",
-    "concurrently": "^9.2.5",
-    "copy-webpack-plugin": "^12.0.2",
-    "electron": "^11.2.3",
-    "electron-packager": "^15.2.0",
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@electron/packager": "^20.3.1",
+    "@playwright/test": "^1.66.1",
+    "babel-loader": "^10.1.1",
+    "concurrently": "^10.1.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "electron": "^45.8.2",
     "eslint": "^10.17.0",
     "http-server": "^14.1.1",
     "webpack": "^5.114.5",
-    "webpack-cli": "^5.1.4"
+    "webpack-cli": "^8.0.0"
   },
   "scripts": {
     "dev": "concurrently -k -n BUILD,SERVER -c blue,green \"webpack -w\" \"http-server app -p 8080 -a 0.0.0.0 -c-1\"",
@@ -42,6 +44,7 @@
     "test:unit": "node --import ./test/register.mjs --test test/*.test.mjs",
     "test": "node tools/smoke.mjs && npm run test:unit",
     "lint": "eslint .",
+    "test:e2e": "playwright test",
     "buildElectron": "npm run release && rm -rf standalone/app/ && cp -R app/ standalone/ && cp package.json standalone",
     "standalone": "npm run buildElectron && cd standalone && node buildStandalone.js"
   },

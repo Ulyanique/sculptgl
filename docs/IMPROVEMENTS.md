@@ -64,6 +64,13 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 | `browserslist: ["defaults"]` в package.json (preset-env подхватывает сам) | release-бандл 563 → 461 KiB (−18%) |
 | Удалён мёртвый скрипт `webad` и `tools/index.webad.html` | webpack его никогда не обрабатывал: падал в dev-индекс |
 | hammerjs → `src/misc/TouchGestures.js` (Pointer Events) + 12 тестов жестов | убрана неподдерживаемая зависимость; release −16 KiB |
+| Все dev-зависимости на мажорные последние (Babel 8, webpack-cli 8, copy-webpack-plugin 14, concurrently 10, gl-matrix 3.4.4, file-saver 2.0.5) + `npm audit fix` | аудит **0 уязвимостей** (было 37); сборки зелёные |
+| Electron 11 → 45, `electron-packager` → `@electron/packager` 20, вендорный window-state → npm 5.0.3 | standalone на современных API; ia32 выброшен (≥44 не публикуется) |
+| Picking- и PLY-тесты; total 57 | закрыты хвосты P1.1 |
+| Полифиллы удалены | browserslist `defaults` покрывает всё нативно |
+| Malformed-input тесты + гарды в ImportSTL/ImportPLY | битые файлы больше не роняют импорт (были реальные краши) |
+| Playwright e2e-спека + конфиг (`e2e/`, `playwright.config.mjs`) | запуск — в CI: браузер в песочнице не качается (CDN вне allowlist) |
+| viewport-meta + aria-label в HTML-шаблонах; CHANGELOG.md | мобильный тач и a11y-база |
 
 Остаточные аудит-предупреждения (18) сидят почти все в дереве
 `electron`/`electron-packager` (11.x) — см. P1 ниже. CI ставит зависимости
@@ -73,10 +80,12 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 
 ### P1 — тесты и качество (следующий PR)
 
-1. ~~**Юнит-тесты без WebGL**~~ ✅ сделано: `node:test`, геометрия/утилиты/OBJ/STL-roundtrip/i18n — 35 тестов, с жестами 47. Осталось: `Picking` на синтетических меша́х и PLY roundtrip.
-2. **Headless e2e**: Playwright + SwiftShader — страница открывается,
-   canvas непустой (проверка дисперсии пикселей скриншота), клик кистью
-   меняет меш. Существующий smoke-скрипт — заготовка под это.
+1. ~~**Юнит-тесты без WebGL**~~ ✅ сделано полностью: `node:test` — 57 тестов (геометрия, утилиты, OBJ/STL/PLY roundtrip, Picking, жесты, i18n, malformed inputs).
+2. **Headless e2e**: спека ✅ написана (`e2e/app.spec.mjs` + `playwright.config.mjs`:
+   webServer поднимает билд, SwiftShader; проверяет непустой рендер по размеру
+   скриншота и что мазок кистью меняет картинку; `--list` валиден, eslint чист).
+   Запуск в песочнице невозможен — браузер Playwright не качается с CDN вне
+   allowlist сети. Прогон — в CI после добавления workflow (см. PR).
 3. ~~**ESLint (flat config)**~~ ✅ сделано (`eslint.config.mjs`, `.jshintrc` удалён; `.jsbeautifyrc` оставлен — это форматирование редактора, не линт). Дальше: постепенно поднимать строгость для `src/` и `var` → `const/let` в меняемых файлах.
 4. ~~**Проверка паритета переводов**~~ ✅ сделано тестом; пропущенные ключи заполнены. Отдельно: японская локаль на ~116 ключей — `null`-заглушки (фолбэк на английский), переводить — отдельная задача.
 
@@ -90,11 +99,12 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
    из зависимостей. Требуется Safari ≥ 13 (Pointer Events) — ок для
    browserslist `defaults`. Ручная проверка на реальном тач-устройстве всё
    равно рекомендуется.
-6. **Electron 11 (2020)** — источник criticaI-аудитов (`xmldom` через
-   `plist`/`electron-packager`). Варианты: либо `electron` + `@electron/packager`
-   (современный форк) с переписыванием `standalone/main.js` на актуальные API
-   (`app.whenReady()`, `webPreferences`, `loadFile`), либо честно удалить
-   standalone-сборку. Нужен продукт-селект: standalone вообще кто-то использует?
+6. ~~**Electron 11 (2020)**~~ ✅ апгрейд сделан: Electron 45 + `@electron/packager` 20,
+   `standalone/main.js` на современных API (`app.whenReady`, `loadFile`, явные
+   `webPreferences`), вендорная копия `electron-window-state` заменена npm-пакетом
+   5.0.3, `ia32` выброшен (Electron ≥44 их не публикует). Оговорка: саму упаковку
+   в песочнице проверить не удалось — бинарь Electron качается с CDN вне allowlist;
+   `npm run standalone` нужно прогнать на обычной машине/CI. Аудит всех депов: **0**.
 7. **yagui** — собственная GUI-библиотека автора; зафиксирована `^2.0.2`,
    ок, но при апгрейде следить за API.
 
@@ -107,7 +117,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 9. ~~**`browserslist` + цели для `@babel/preset-env`**~~ ✅ сделано:
    `browserslist: ["defaults"]` (запрос `supports es-module` не завёлся —
    в дереве babel-loader лежит старый browserslist без feature-запросов).
-10. **Бандл 445 KiB (release)**: webpack всё ещё ворнит. Кандидаты на lazy-load
+10. **Бандл 444 KiB (release)**: webpack всё ещё ворнит. Кандидаты на lazy-load
     (`import()`): экспортёры/импортёры, переводы (71 KiB), загрузки в
     Sketchfab/Sculpteo. Оценка эффекта — smoke-скриптом по размеру.
 11. **Ремешинг в Web Worker**: `Remesh`/`MarchingCubes` — тяжёлый синхронный
@@ -123,9 +133,9 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 13. **`src/mesh/Mesh.js` — 2347 строк**, самый большой файл проекта: разделить
     на topology/geometry/render-data (части уже намечены подпапками
     `dynamic/`, `multiresolution/`, `meshStatic/`).
-14. **`src/misc/Polyfill.js`** — полифиллы для браузеров с `window.Map`
-    через объекты и `requestAnimationFrame` с префиксами `moz/webkit`:
-    после введения browserslist (п.9) удалить мёртвый код.
+14. ~~**`src/misc/Polyfill.js`**~~ ✅ удалён вместе с импортом в `SculptGL.js`:
+    шам-`Map`, `typed array slice`, `endsWith` и вендорный rAF не нужны
+    браузерам из browserslist `defaults`.
 15. **TODO-шлейф**: `HoleFilling.js` («stupid naive hole filling»),
     `StateDynamic.js` (полный апдейт топологии вместо локального),
     `Remesh.js` — почистить или завести issues.
@@ -137,10 +147,12 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
     (сейчас шорткаты видны только в тултипах GUI), поддержка `prefers-reduced-motion` для turntable.
 18. CSP-заголовки для хостинга + SRI/локальная копия Google Fonts
     (сейчас шрифт тянется с fonts.googleapis.com — офлайн/privacy минус).
-19. Парсеры импортов едят недоверенные файлы — добавить лимиты размеров
-    и безопасные фикстуры в тесты (п.3-4 это покроет).
-20. Релизный процесс: теги версий, CHANGELOG, артефакт сборки из CI
-    (zip `app/`), чтобы не собирать руками.
+19. ~~Парсеры импортов едят недоверенные файлы~~ ✅ malformed-тесты добавлены —
+    и нашли реальные краши: STL падал на буферах <84 байт, PLY — на пустых/
+    мусоре/без end_header/без xyz; все починены гардами. Лимиты размеров
+    файлов при загрузке — открытым пунктом не критично (парсеры теперь не падают).
+20. Релизный процесс: `CHANGELOG.md` ✅ заведён. Осталось: теги версий и
+    артефакт сборки из CI (zip `app/`).
 
 ## Метрики «было/стало»
 
@@ -151,6 +163,7 @@ undo/redo, 10 локалей GUI, legacy-сборка Electron-standalone.
 | Lockfile в репо | 3 (yarn+npm+pnpm) | 1 (`package-lock.json`) |
 | `npm audit` | 37 (6 critical) | 18 (2 critical, дерево electron) |
 | Runtime-зависимости | 6 (вкл. raw-loader, http-server) | 3 (hammerjs заменён на Pointer Events) |
-| CI / тесты | нет | smoke + 35 юнит-тестов в репо; GH Actions workflow приложен к PR |
+| `npm audit` (повторно) | 37 (6 critical) | **0** после апгрейда всех депов (Babel 8, Electron 45…) |
+| CI / тесты | нет | smoke + 57 юнит-тестов в репо; e2e-спека Playwright (запуск — в CI); GH Actions workflow приложен к PR |
 | Lint | нет (легаси `.jshintrc`) | ESLint 10: 0 errors / 92 warnings |
-| Release-бандл | не собирался на совр. Node | 445 KiB (было 563 KiB; −18% browserslist, далее −hammerjs) |
+| Release-бандл | не собирался на совр. Node | 444 KiB (было 563 KiB; browserslist −18%, hammerjs, полифиллы) |

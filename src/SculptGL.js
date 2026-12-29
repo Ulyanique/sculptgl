@@ -1,4 +1,3 @@
-import 'misc/Polyfill';
 import { vec3 } from 'gl-matrix';
 import Tablet from 'misc/Tablet';
 import TouchGestures from 'misc/TouchGestures';

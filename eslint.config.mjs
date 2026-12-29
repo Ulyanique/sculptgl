@@ -25,7 +25,7 @@ const nodeGlobals = readonly([
   'clearInterval', 'Buffer', '__dirname', '__filename', 'require', 'module',
   'exports', 'URL', 'TextEncoder', 'TextDecoder', 'Blob', 'ArrayBuffer',
   'Uint8Array', 'Uint16Array', 'Uint32Array', 'DataView', 'Event',
-  'EventTarget'
+  'EventTarget', 'window', 'document'
 ]);
 
 export default [
@@ -63,7 +63,7 @@ export default [
     rules: { 'no-undef': 'error', 'no-unused-vars': 'warn', eqeqeq: 'warn' }
   },
   {
-    files: ['tools/**/*.mjs', 'test/**/*.mjs', 'eslint.config.mjs'],
+    files: ['tools/**/*.mjs', 'test/**/*.mjs', 'e2e/**/*.mjs', 'playwright.config.mjs', 'eslint.config.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
