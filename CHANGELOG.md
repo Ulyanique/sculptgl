@@ -25,7 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Unit tests for mesh topology (`test/mesh.test.mjs`: rings, neighborhood
   expansion, normals, cache-optimization invariants, octree collect/update
   invariants) and marching cubes (`test/marchingcubes.test.mjs`: closed
-  manifold sphere, Euler = 2). Suite total: 123 tests.
+  manifold sphere, Euler = 2). Suite total: 130 tests.
 
 ### Added
 
@@ -91,6 +91,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dynamic `Subdivision.js` decomposed (465 → 147-line driver plus
   `SubdivisionSplit.js`, `SubdivisionFill.js`, `SubdivisionData.js`);
   covered by new characterization tests (`test/subdivision.test.mjs`).
+- Multiresolution `editing/Subdivision.js` decomposed (588 → 39-line
+  driver plus `SubdivisionEven.js`, `SubdivisionOdd.js`,
+  `SubdivisionTexCoords.js`); covered by new characterization tests
+  (`test/multires.test.mjs`).
 - Canonical package manager is now npm (`package-lock.json`); the drifted
   yarn/pnpm lockfiles were removed.
 - `hammerjs` replaced with a Pointer Events recognizer

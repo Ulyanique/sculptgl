@@ -140,8 +140,10 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 distance/color/material fields → изоповерхность (`MarchingCubes.
 computeSurface` или `SurfaceNets`) → `MeshDynamic` (децимация/
 сабдивизия `src/mesh/dynamic/`) → обычный меш. Подразделение уровней
-мультирезов: `src/editing/Subdivision.js` (+ `src/mesh/dynamic/Subdivision.js`
-для динамической топологии). Gizmo (`src/editing/Gizmo.js`) — оверлей
+мультирезов разложено на `src/editing/Subdivision.js` (драйвер 39 строк) +
+`SubdivisionEven.js` (CC-сглаживание исходных вершин) + `SubdivisionOdd.js`
+(мидпоинты рёбер/центроиды граней) + `SubdivisionTexCoords.js` (UV-пропагация);
+динамическая сабдивизия — `src/mesh/dynamic/Subdivision*.js`. Gizmo (`src/editing/Gizmo.js`) — оверлей
 трансформаций в пост-рендере.
 
 ## Файлы: импорт/экспорт
@@ -193,6 +195,7 @@ unit-тестом.
 | `marchingcubes.test.mjs` | изоповерхность сферы: замкнутость, Эйлер=2 |
 | `decimation.test.mjs` | адаптивная децимация: инварианты коллапса, гарды detail/mask/falloff |
 | `subdivision.test.mjs` | динамическая сабдивизия: манифолдность сплитов, линейные мидпоинты, гарды |
+| `multires.test.mjs` | мультирезная сабдивизия: CC-веса, счётчики, UV, partial≡full |
 | `envmap.test.mjs` | `tools/gen-envmap`: HDR-парсер, LogLuv, SH, атлас |
 
 E2E: `e2e/app.spec.mjs` (Playwright: загрузка, WebGL2, рендер,
@@ -203,10 +206,11 @@ Paint, wireframe). Пробелы покрытия: GUI-Виджеты, инст
 
 Крупнейшие файлы после Mesh: `worker/deflate.js` (вендорный zip,
 не трогать), `editing/Gizmo.js` (775), `editing/MarchingCubes.js`
-(680, из них ~600 — таблицы), `Scene.js` (653), `editing/Subdivision.js`
-(588), `math3d/Camera.js` (581), `editing/Reversion.js` (580),
+(680, из них ~600 — таблицы), `Scene.js` (653),
+`math3d/Camera.js` (581), `editing/Reversion.js` (580),
 `math3d/Picking.js` (524), `SculptGL.js` (461). Decimation (502)
 уже разложен: драйвер 170 + Collapse 207 + Delete 151 + Data 18.
 Динамическая Subdivision (465) — так же: драйвер 147 + Split 241 +
-Fill 108 + Data 21. Приоритет — по риску изменений, а не только размеру:
+Fill 108 + Data 21. Мультирезная Subdivision (588) — драйвер 39 +
+Even 184 + Odd 232 + TexCoords 167. Приоритет — по риску изменений, а не только размеру:
 сначала алгоритмические кластеры с тестами (Gizmo), потом ввод/камера.
