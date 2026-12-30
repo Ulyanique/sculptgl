@@ -51,7 +51,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   boundary semantics, pruning) brings it to 359 tests; Masking
   characterization (paint falloff quirks, blur/sharpen/clear/invert
   state patterns, extract mirroring/bridges/capacity truncation)
-  brings it to 395 tests.
+  brings it to 395 tests; ImportPLY characterization (ascii/binary
+  divergences, binary-skip offset poisoning, malformed-header
+  throws) brings it to 421 tests.
 
 ### Added
 

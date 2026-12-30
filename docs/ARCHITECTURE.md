@@ -151,7 +151,9 @@ computeSurface` или `SurfaceNets`) → `MeshDynamic` (децимация/
 ## Файлы: импорт/экспорт
 
 `src/files/`: Import/Export для OBJ, STL (ascii+binary), PLY
-(ascii+binary), SGL (родной формат сцены); сервисные экспорты
+(ascii+binary; 418) — фасад 47 + ImportPLYHeader 200 +
+ImportPLYVertex 99 + ImportPLYIndex 106; SGL (родной формат сцены);
+сервисные экспорты
 Sketchfab/Materialise/Sculpteo (XHR + zip.js воркеры из `app/worker/`).
 Парсеры устойчивы к битым входам (malformed-тесты): пустой/мусорный
 файл даёт пустой меш вместо исключения.
@@ -190,6 +192,7 @@ unit-тестом.
 | `geometry.test.mjs` | `math3d/Geometry` (ядро математики) |
 | `utils.test.mjs` | `misc/Utils` |
 | `files.test.mjs` | OBJ/STL/PLY round-trip + malformed-входы |
+| `importply.test.mjs` | PLY ascii/binary дивергенции, skip-отравление, битые шапки |
 | `i18n.test.mjs` | паритет ключей локалей + использование `TR()` |
 | `gestures.test.mjs` | `misc/TouchGestures` (12 кейсов) |
 | `picking.test.mjs` | пикинг: рейкастинг, сферы (plain+topological), нормали, реестр/сэмплинг альф, mouse-интерсекции |
