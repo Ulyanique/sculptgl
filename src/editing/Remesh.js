@@ -5,15 +5,17 @@
 //
 //   RemeshPrepare  hole filling, world baking, align, smoothing
 //   RemeshVoxels   distance grid, rasterization, flood-fill signs
+//   RemeshCompute  voxelize+flood+surface extraction (worker-safe)
 //   RemeshMerge    mergeArrays / mergeMeshes / createMesh
+//   RemeshWorker   remeshAsync: compute stage in a Web Worker
 //
-// Public API unchanged (Remesh.remesh/mergeArrays/mergeMeshes).
+// Public API unchanged (Remesh.remesh/mergeArrays/mergeMeshes),
+// plus Remesh.remeshAsync (Promise-based, worker-backed).
 
-import MarchingCubes from 'editing/MarchingCubes';
-import SurfaceNets from 'editing/SurfaceNets';
+import RemeshCompute from 'editing/RemeshCompute';
 import RemeshMerge from 'editing/RemeshMerge';
 import RemeshPrepare from 'editing/RemeshPrepare';
-import RemeshVoxels from 'editing/RemeshVoxels';
+import RemeshWorker from 'editing/RemeshWorker';
 
 var Remesh = {};
 Remesh.RESOLUTION = 150;
@@ -28,43 +30,20 @@ Remesh.remesh = function (meshes, baseMesh, manifold) {
   var box = RemeshPrepare.prepareMeshes(meshes);
   console.timeEnd('1. prepareMeshes');
 
-  console.time('2. voxelization');
-  var voxels = RemeshVoxels.createVoxelData(box, Remesh.RESOLUTION);
-  for (var i = 0, l = meshes.length; i < l; ++i)
-    RemeshVoxels.voxelize(meshes[i], voxels);
-  console.timeEnd('2. voxelization');
-
-  console.time('3. flood');
-  RemeshVoxels.floodFill(voxels);
-  console.timeEnd('3. flood');
-
-  var res;
-  if (manifold) {
-    console.time('4. marchingCubes');
-    MarchingCubes.BLOCK = Remesh.BLOCK;
-    res = MarchingCubes.computeSurface(voxels);
-    console.timeEnd('4. marchingCubes');
-  } else {
-    console.time('4. surfaceNets');
-    SurfaceNets.BLOCK = Remesh.BLOCK;
-    res = SurfaceNets.computeSurface(voxels);
-    console.timeEnd('4. surfaceNets');
-  }
-
-  console.time('5. createMesh');
-  var nmesh = RemeshMerge.createMesh(baseMesh, res.faces, res.vertices, res.colors, res.materials);
-  console.timeEnd('5. createMesh');
-
-  RemeshPrepare.alignMeshBound(nmesh, box);
-
-  if (manifold && Remesh.SMOOTHING) {
-    console.time('6. tangential smoothing');
-    RemeshPrepare.tangentialSmoothing(nmesh);
-    console.timeEnd('6. tangential smoothing');
-  }
+  var res = RemeshCompute.computeSurfaceData(meshes, box, Remesh.RESOLUTION, Remesh.BLOCK, manifold);
+  var nmesh = RemeshMerge.finishMesh(baseMesh, res, box, manifold, Remesh.SMOOTHING);
 
   console.timeEnd('remesh total');
   return nmesh;
+};
+
+// Async variant: same result as remesh(), but the voxel compute
+// stage runs in a Web Worker (see RemeshWorker). Falls back to
+// the synchronous compute internally on any worker failure.
+Remesh.remeshAsync = function (meshes, baseMesh, manifold) {
+  return RemeshWorker.remeshAsync(meshes, baseMesh, manifold, {
+    resolution: Remesh.RESOLUTION, block: Remesh.BLOCK, smoothing: Remesh.SMOOTHING
+  });
 };
 
 Remesh.mergeArrays = function (meshes, arr) {

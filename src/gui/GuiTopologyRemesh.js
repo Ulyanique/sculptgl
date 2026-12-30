@@ -34,6 +34,12 @@ function remesh(gui, manifold) {
     if (!mesh)
       return;
 
+    // Remeshing is asynchronous now: ignore repeat triggers
+    // while a job is in flight (the mesh set changes on resolve).
+    if (gui._remeshing)
+      return;
+    gui._remeshing = true;
+
     var wasDynamic = mesh.isDynamic;
 
     var meshes = main.getMeshes();
@@ -46,11 +52,19 @@ function remesh(gui, manifold) {
         mesh = selMeshes[i];
     }
 
-    var newMesh = Remesh.remesh(selMeshes, mesh, manifold);
-    if (wasDynamic) newMesh = new MeshDynamic(newMesh);
-    main.getStateManager().pushStateAddRemove(newMesh, main.getSelectedMeshes().slice());
-    main.getMeshes().push(newMesh);
-    main.setMesh(newMesh);
+    // Voxel compute runs in a Web Worker (Remesh.remeshAsync
+    // falls back to synchronous compute on any worker failure);
+    // scene/state updates stay on the main thread once resolved.
+    return Remesh.remeshAsync(selMeshes, mesh, manifold).then(function (newMesh) {
+      gui._remeshing = false;
+      if (wasDynamic) newMesh = new MeshDynamic(newMesh);
+      main.getStateManager().pushStateAddRemove(newMesh, main.getSelectedMeshes().slice());
+      main.getMeshes().push(newMesh);
+      main.setMesh(newMesh);
+    }, function (err) {
+      gui._remeshing = false;
+      console.error(err);
+    });
     }
 
 function remeshMC(gui) {

@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Remeshing now runs asynchronously: the voxel compute stage
+  (voxelize → flood-fill → Marching Cubes / Surface Nets) executes in a
+  Web Worker over transferred buffers (`src/worker/remeshWorker.js`,
+  `src/editing/RemeshCompute.js`, `Remesh.remeshAsync`), keeping the UI
+  responsive during remesh. Mesh preparation (hole filling, UV shader
+  switch) and final mesh construction stay on the main thread; any
+  worker failure silently falls back to the synchronous compute.
+  Covered by `test/remeshworker.test.mjs` (bit-identical results vs the
+  synchronous path) and a live browser probe (worker chunk loads and
+  completes a remesh started from the R-key shortcut).
+
 ## [1.0.0] - 2026-12-29
 
 ### Fixed

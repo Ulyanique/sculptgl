@@ -5,6 +5,8 @@
 yarn.lock
 pnpm-lock.yaml
 app/sculptgl.js
+app/*.sculptgl.js
+app/*.sculptgl.js.map
 app/sculptgl.js.LICENSE.txt
 app/index.html
 app/authSuccess.html

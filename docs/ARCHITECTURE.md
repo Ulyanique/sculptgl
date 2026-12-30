@@ -178,7 +178,14 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 `Remesh.remesh(meshes, baseMesh, manifold)`: вокселизация →
 distance/color/material fields → изоповерхность (`MarchingCubes.
 computeSurface` или `SurfaceNets`) → `MeshDynamic` (децимация/
-сабдивизия `src/mesh/dynamic/`) → обычный меш. Подразделение уровней
+сабдивизия `src/mesh/dynamic/`) → обычный меш. GUI использует
+`Remesh.remeshAsync`: подготовка мешей (`RemeshPrepare`: hole filling,
+бейк матриц, UV-шейдер) — главный поток, тяжёлое воксель-вычисление
+(`RemeshCompute`, воркер-безопасно: plain-массивы + адаптер треугольников
+из граней) — Web Worker (`src/worker/remeshWorker.js`, webpack-чанк,
+буферы передаются трансфером), сборка/align/сглаживание (`RemeshMerge.
+finishMesh`) — главный поток. Любой сбой воркера → синхронный фолбэк
+на уже подготовленных мешах; `remesh` синхронный сохранён как есть. Подразделение уровней
 мультирезов разложено на `src/editing/Subdivision.js` (драйвер 39 строк) +
 `SubdivisionEven.js` (CC-сглаживание исходных вершин) + `SubdivisionOdd.js`
 (мидпоинты рёбер/центроиды граней) + `SubdivisionTexCoords.js` (UV-пропагация);
@@ -279,8 +286,9 @@ Primitives (350) — фасад 83 + PrimitivesBasic 123 + PrimitivesRound 167
 SculptBase (445) — фасад 174 + SculptBaseMath 166 + SculptBaseFlow 136 +
 SculptBaseDynTopo 82 (все вызовы, включая полиморфный stroke(),
 диспетчеризуются через инстанс инструмента). Remesh (481) —
-фасад-драйвер 78 + RemeshVoxels 248 + RemeshMerge 125 +
-RemeshPrepare 79 (неймспейс-объект со статиками сохранён: GUI пишет
+фасад-драйвер + RemeshVoxels 248 + RemeshCompute (шаги 2–4) +
+RemeshMerge 125 + RemeshPrepare 79 + RemeshWorker (async-клиент)
+(неймспейс-объект со статиками сохранён: GUI пишет
 в RESOLUTION/BLOCK/SMOOTHING напрямую). Scene (653) — фасад 307 +
 SceneMeshes 228 + SceneRender 163 +
 SceneWebGL 95 + SceneBounds 54.

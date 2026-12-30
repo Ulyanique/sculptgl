@@ -272,29 +272,31 @@ describe('GuiTopology remesh dispatch', () => {
   });
 
   function withRemeshStub(retLayers, fn) {
-    const orig = Remesh.remesh;
+    // GUI remesh dispatch is async (worker-backed): stub
+    // remeshAsync with an immediately-resolved promise.
+    const orig = Remesh.remeshAsync;
     const calls = [];
-    Remesh.remesh = (sel, mesh, manifold) => { calls.push([sel, mesh, manifold]); return retLayers(); };
-    try { return fn(calls); } finally { Remesh.remesh = orig; }
+    Remesh.remeshAsync = (sel, mesh, manifold) => { calls.push([sel, mesh, manifold]); return Promise.resolve(retLayers()); };
+    try { return fn(calls); } finally { Remesh.remeshAsync = orig; }
   }
 
-  it('remesh with no mesh never calls the remesher', () => {
-    withRemeshStub(() => null, (calls) => {
+  it('remesh with no mesh never calls the remesher', async () => {
+    await withRemeshStub(() => null, async (calls) => {
       const h = makeHarness();
-      h.gt.remesh();
+      await h.gt.remesh();
       assert.equal(calls.length, 0);
     });
   });
 
-  it('remesh splices selected meshes out, pushes the new one, and records state', () => {
+  it('remesh splices selected meshes out, pushes the new one, and records state', async () => {
     const ret = makeStatic(CUBE_F_MULTI);
-    withRemeshStub(() => ret, (calls) => {
+    await withRemeshStub(() => ret, async (calls) => {
       const h = makeHarness();
       const a = makeStatic(CUBE_F_MULTI), b = makeStatic(CUBE_F_MULTI);
       h.main._mesh = a;
       h.main._meshes = [a, b];
       h.main._selected = [a, b];
-      h.gt.remesh();
+      await h.gt.remesh();
       assert.equal(calls.length, 1);
       assert.equal(calls[0][2], undefined); // manifold undefined for voxel remesh
       assert.equal(calls[0][0][0], a);
@@ -308,28 +310,28 @@ describe('GuiTopology remesh dispatch', () => {
     });
   });
 
-  it('remeshMC passes manifold=true', () => {
+  it('remeshMC passes manifold=true', async () => {
     const ret = makeStatic(CUBE_F_MULTI);
-    withRemeshStub(() => ret, (calls) => {
+    await withRemeshStub(() => ret, async (calls) => {
       const h = makeHarness();
       const a = makeStatic(CUBE_F_MULTI);
       h.main._mesh = a;
       h.main._meshes = [a];
       h.main._selected = [a];
-      h.gt.remeshMC();
+      await h.gt.remeshMC();
       assert.equal(calls[0][2], true);
     });
   });
 
-  it('remesh wraps the result back into MeshDynamic when the current mesh was dynamic', () => {
+  it('remesh wraps the result back into MeshDynamic when the current mesh was dynamic', async () => {
     const ret = makeStatic(CUBE_F_MULTI);
-    withRemeshStub(() => ret, (calls) => {
+    await withRemeshStub(() => ret, async (calls) => {
       const h = makeHarness();
       const dyn = makeDynamic();
       h.main._mesh = dyn;
       h.main._meshes = [dyn];
       h.main._selected = [dyn];
-      h.gt.remesh();
+      await h.gt.remesh();
       // the dynamic selected mesh was converted to static before remeshing
       assert.ok(calls[0][0][0] instanceof MeshStatic);
       assert.notEqual(calls[0][0][0], dyn);
@@ -339,9 +341,35 @@ describe('GuiTopology remesh dispatch', () => {
     });
   });
 
-  it('onKeyUp: handled events ignored; R remeshes; other keys only stopPropagation', () => {
+  it('remesh ignores repeat triggers while a job is in flight', async () => {
     const ret = makeStatic(CUBE_F_MULTI);
-    withRemeshStub(() => ret, (calls) => {
+    let release;
+    const orig = Remesh.remeshAsync;
+    const calls = [];
+    Remesh.remeshAsync = (sel, mesh, manifold) => {
+      calls.push([sel, mesh, manifold]);
+      return new Promise((resolve) => { release = () => resolve(ret); });
+    };
+    try {
+      const h = makeHarness();
+      const a = makeStatic(CUBE_F_MULTI);
+      h.main._mesh = a;
+      h.main._meshes = [a];
+      h.main._selected = [a];
+      const p = h.gt.remesh();
+      assert.equal(h.gt._remeshing, true);
+      await h.gt.remesh(); // ignored while in flight
+      assert.equal(calls.length, 1);
+      release();
+      await p;
+      assert.equal(h.gt._remeshing, false);
+      assert.equal(h.main.meshSets.at(-1), ret);
+    } finally { Remesh.remeshAsync = orig; }
+  });
+
+  it('onKeyUp: handled events ignored; R remeshes; other keys only stopPropagation', async () => {
+    const ret = makeStatic(CUBE_F_MULTI);
+    await withRemeshStub(() => ret, async (calls) => {
       const h = makeHarness();
       let stopped = 0;
       const mk = (which, over = {}) => ({ which, stopPropagation() { stopped++; }, ...over });
@@ -355,6 +383,7 @@ describe('GuiTopology remesh dispatch', () => {
       h.main._meshes = [a];
       h.main._selected = [a];
       h.gt.onKeyUp(mk('R'.charCodeAt(0)));
+      await Promise.resolve();
       assert.equal(stopped, 2);
       assert.equal(calls.length, 1);
       assert.equal(h.main.meshSets.at(-1), ret);

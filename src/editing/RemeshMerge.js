@@ -6,6 +6,7 @@
 
 import { vec3 } from 'gl-matrix';
 import MeshStatic from 'mesh/meshStatic/MeshStatic';
+import RemeshPrepare from 'editing/RemeshPrepare';
 import Utils from 'misc/Utils';
 
 function createMesh (mesh, faces, vertices, colors, materials) {
@@ -115,6 +116,24 @@ function mergeArrays (meshes, arr) {
   return arr;
 }
 
+// Final stage of Remesh.remesh (main thread, GL): build the mesh
+// from computed surface data, realign it onto the source box and
+// optionally apply tangential smoothing (manifold mode only).
+function finishMesh (baseMesh, res, box, manifold, smoothing) {
+  console.time('5. createMesh');
+  var nmesh = createMesh(baseMesh, res.faces, res.vertices, res.colors, res.materials);
+  console.timeEnd('5. createMesh');
+
+  RemeshPrepare.alignMeshBound(nmesh, box);
+
+  if (manifold && smoothing) {
+    console.time('6. tangential smoothing');
+    RemeshPrepare.tangentialSmoothing(nmesh);
+    console.timeEnd('6. tangential smoothing');
+  }
+  return nmesh;
+}
+
 function mergeMeshes (meshes, baseMesh) {
   var arr = { vertices: null, colors: null, materials: null, faces: null };
   mergeArrays(meshes, arr);
@@ -122,4 +141,4 @@ function mergeMeshes (meshes, baseMesh) {
 }
 
 
-export default { createMesh, mergeArrays, mergeMeshes };
+export default { createMesh, finishMesh, mergeArrays, mergeMeshes };
