@@ -85,6 +85,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   616 tests.
   MeshTexCoords characterization (UV seam duplicate layout, in-place
   integrity repair, length-mismatch early return) brings it to 623 tests.
+  MeshDuplicates gap characterization (two-duplicate vertex mirroring,
+  full colors-only sync, mixed partial lists) brings it to 628 tests.
 
 ### Added
 

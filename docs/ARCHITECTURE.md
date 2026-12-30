@@ -110,7 +110,8 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   (`initEdges`: face→edge id и счётчики инцидентности) и
   `MeshWireframeLines.js` (индексные буферы wireframe в обоих режимах —
   indexed и draw-arrays — с кешем по длине).
-- `src/mesh/MeshDuplicates.js` — синхронизация дубликатов вершин
+- `src/mesh/MeshDuplicates.js` — фасад-реэкспорт синхронизации дубликатов
+  вершин UV-швов (`MeshDuplicatesGeometry.js`/`MeshDuplicatesColors.js`):
   UV-швов с оригиналами (геометрия целиком или только цвета/материалы).
 - `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов
   (детект дубликатов швов — `MeshTexCoordsDetect.js`):
