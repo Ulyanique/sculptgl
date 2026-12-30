@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
 ### Fixed
 
 - Zip export passed the bare global `onerror` (null in the browser) as the
