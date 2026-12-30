@@ -1,8 +1,9 @@
 import MeshResolution from 'mesh/multiresolution/MeshResolution';
 import Mesh from 'mesh/Mesh';
 import Buffer from 'render/Buffer';
-import Subdivision from 'editing/Subdivision';
-import Reversion from 'editing/Reversion';
+import MultimeshStack from 'mesh/multiresolution/MultimeshStack';
+import MultimeshLevels from 'mesh/multiresolution/MultimeshLevels';
+import MultimeshRender from 'mesh/multiresolution/MultimeshRender';
 
 class Multimesh extends Mesh {
 
@@ -35,198 +36,91 @@ class Multimesh extends Mesh {
   }
 
   getCurrentMesh() {
-    return this._meshes[this._sel];
+    return MultimeshStack.getCurrentMesh(this);
   }
 
   setSelection(sel) {
-    this._sel = sel;
-    this.setMeshData(this.getCurrentMesh().getMeshData());
+    return MultimeshStack.setSelection(this, sel);
   }
 
   addLevel() {
-    if ((this._meshes.length - 1) !== this._sel)
-      return this.getCurrentMesh();
-
-    var nbFaces = this.getCurrentMesh().getNbFaces();
-    var strTimer = 'addLevel : ' + nbFaces + ' -> ' + nbFaces * 4;
-    console.time(strTimer);
-
-    var baseMesh = this.getCurrentMesh();
-    var newMesh = new MeshResolution(baseMesh);
-    baseMesh.setVerticesMapping(undefined);
-
-    Subdivision.fullSubdivision(baseMesh, newMesh);
-    newMesh.initTopology();
-
-    this.pushMesh(newMesh);
-    this.initRender();
-
-    console.timeEnd(strTimer);
-
-    return newMesh;
+    return MultimeshLevels.addLevel(this);
   }
 
   computeReverse() {
-    if (this._sel !== 0)
-      return this.getCurrentMesh();
-
-    var baseMesh = this.getCurrentMesh();
-    var newMesh = new MeshResolution(baseMesh);
-
-    var status = Reversion.computeReverse(baseMesh, newMesh);
-    if (!status)
-      return;
-
-    newMesh.initTopology();
-
-    this.unshiftMesh(newMesh);
-    this.initRender();
-    return newMesh;
+    return MultimeshLevels.computeReverse(this);
   }
 
   lowerLevel() {
-    if (this._sel === 0)
-      return this._meshes[0];
-
-    this._meshes[this._sel - 1].lowerAnalysis(this.getCurrentMesh());
-    this.setSelection(this._sel - 1);
-    this.updateResolution();
-
-    return this.getCurrentMesh();
+    return MultimeshLevels.lowerLevel(this);
   }
 
   higherLevel() {
-    if (this._sel === this._meshes.length - 1)
-      return this.getCurrentMesh();
-
-    this._meshes[this._sel + 1].higherSynthesis(this.getCurrentMesh());
-    this.setSelection(this._sel + 1);
-    this.updateResolution();
-
-    return this.getCurrentMesh();
+    return MultimeshLevels.higherLevel(this);
   }
 
   updateResolution() {
-    this.updateGeometry();
-    this.updateDuplicateColorsAndMaterials();
-    this.updateBuffers();
-
-    var mesh = this._meshes[this.getLowIndexRender()];
-    this._indexBuffer.update(mesh.getTriangles());
-    this._wireframeBuffer.update(mesh.getWireframe());
+    return MultimeshLevels.updateResolution(this);
   }
 
   selectResolution(sel) {
-    while (this._sel > sel) {
-      this.lowerLevel();
-    }
-    while (this._sel < sel) {
-      this.higherLevel();
-    }
+    return MultimeshStack.selectResolution(this, sel);
   }
 
   findIndexFromMesh(mesh) {
-    var meshes = this._meshes;
-    for (var i = 0, l = meshes.length; i < l; ++i) {
-      if (mesh === meshes[i])
-        return i;
-    }
+    return MultimeshStack.findIndexFromMesh(this, mesh);
   }
 
   selectMesh(mesh) {
-    var val = this.findIndexFromMesh(mesh);
-    this.selectResolution(val);
+    return MultimeshStack.selectMesh(this, mesh);
   }
 
   pushMesh(mesh) {
-    this._meshes.push(mesh);
-    this.setSelection(this._meshes.length - 1);
-    this.updateResolution();
+    return MultimeshStack.pushMesh(this, mesh);
   }
 
   unshiftMesh(mesh) {
-    this._meshes.unshift(mesh);
-    this.setSelection(1);
-    this.lowerLevel();
+    return MultimeshStack.unshiftMesh(this, mesh);
   }
 
   popMesh() {
-    this._meshes.pop();
-    this.setSelection(this._meshes.length - 1);
-    this.updateResolution();
+    return MultimeshStack.popMesh(this);
   }
 
   shiftMesh() {
-    this._meshes.shift();
-    this.setSelection(0);
-    this.updateResolution();
+    return MultimeshStack.shiftMesh(this);
   }
 
   deleteLower() {
-    this._meshes.splice(0, this._sel);
-    this.setSelection(0);
+    return MultimeshStack.deleteLower(this);
   }
 
   deleteHigher() {
-    this._meshes.splice(this._sel + 1);
+    return MultimeshStack.deleteHigher(this);
   }
 
   getLowIndexRender() {
-    var limit = 500000;
-    var sel = this._sel;
-    while (sel >= 0) {
-      var mesh = this._meshes[sel];
-      // we disable low rendering for lower resolution mesh with
-      // an index indirection for even vertices
-      if (mesh.getEvenMapping() === true)
-        return sel === this._sel ? sel : sel + 1;
-      if (mesh.getNbTriangles() < limit)
-        return sel;
-      --sel;
-    }
-    return 0;
+    return MultimeshLevels.getLowIndexRender(this);
   }
 
   _renderLow(main) {
-    var render = this.getRenderData();
-    var tmpSel = this._sel;
-    var tmpIndex = this.getIndexBuffer();
-    this.setSelection(this.getLowIndexRender());
-    render._indexBuffer = this._indexBuffer;
-
-    super.render(main);
-
-    render._indexBuffer = tmpIndex;
-    this.setSelection(tmpSel);
+    return MultimeshRender._renderLow(this, main);
   }
 
   _renderWireframeLow(main) {
-    var render = this.getRenderData();
-    var tmpSel = this._sel;
-    var tmpWire = this.getWireframeBuffer();
-    this.setSelection(this.getLowIndexRender());
-    render._wireframeBuffer = this._wireframeBuffer;
-
-    super.renderWireframe(main);
-
-    render._wireframeBuffer = tmpWire;
-    this.setSelection(tmpSel);
+    return MultimeshRender._renderWireframeLow(this, main);
   }
 
   _canUseLowRender(main) {
-    if (this.isUsingTexCoords() || this.isUsingDrawArrays()) return false;
-    if (Multimesh.RENDER_HINT === Multimesh.PICKING || Multimesh.RENDER_HINT === Multimesh.NONE) return false;
-    if (main.getMesh() === this && Multimesh.RENDER_HINT !== Multimesh.CAMERA) return false;
-    if (this.getLowIndexRender() === this._sel) return false;
-    return true;
+    return MultimeshRender._canUseLowRender(this, main);
   }
 
   render(main) {
-    return this._canUseLowRender(main) ? this._renderLow(main) : super.render(main);
+    return MultimeshRender.render(this, main);
   }
 
   renderWireframe(main) {
-    return this._canUseLowRender(main) ? this._renderWireframeLow(main) : super.renderWireframe(main);
+    return MultimeshRender.renderWireframe(this, main);
   }
 }
 

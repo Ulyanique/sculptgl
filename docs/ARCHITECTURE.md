@@ -70,7 +70,8 @@ wireframe/синхронизация треугольников — `MeshDynamic
 `Subdivision.js` (драйвер) + `SubdivisionSplit.js` (детект/сплит рёбер) +
 `SubdivisionFill.js` (заделка трещин) + `SubdivisionData.js` (синглтон SubData)), `multiresolution/MeshResolution.js` (фасад; перенос между уровнями —
 `MeshResolutionTransfer.js`, detail-векторы — `MeshResolutionDetails.js`;
-`Multimesh.js` управляет стопкой мешей).
+`Multimesh.js` — фасад стопки уровней + `MultimeshStack.js` +
+`MultimeshLevels.js` + `MultimeshRender.js`).
 
 Инициализация (`mesh.init()`):
 

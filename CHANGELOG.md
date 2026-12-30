@@ -72,6 +72,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Gizmo facade characterization (ctor state, mouse dispatch order,
   argument-ignoring quirks in _createCircle/_computeCenterGizmo)
   brings it to 562 tests.
+  Multimesh characterization (level stack ops, navigation guards,
+  low-render index rules, RENDER_HINT dispatch matrix)
+  brings it to 584 tests.
 
 ### Added
 
