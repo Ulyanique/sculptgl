@@ -1,4 +1,4 @@
-const packager = require('@electron/packager');
+const { packager } = require('@electron/packager');
 
 // https://www.electronjs.org/docs/latest/api/packager
 // NOTE: Electron >= 44 no longer publishes ia32 builds, so x64 only

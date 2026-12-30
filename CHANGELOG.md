@@ -16,6 +16,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `new URL(...)` instead of string concatenation (broke with query/hash URLs).
 - Missing translation keys (`remesh*MC`, `sceneDelete`, …) in 6 locales,
   which silently fell back to English.
+- `npm run standalone` crashed immediately (`packager is not a function`):
+  @electron/packager v20 exports `{ packager }` instead of a bare function;
+  `standalone/buildStandalone.js` updated.
 
 ### Changed
 
