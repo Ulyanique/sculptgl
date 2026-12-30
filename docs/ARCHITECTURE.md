@@ -225,6 +225,8 @@ ReversionTopology 239 + ReversionData 174 + ReversionTagging 171.
 SculptGL (461) — фасад 253 + SculptGLDevice 154 + SculptGLTouch 132 +
 SculptGLFiles 48 (диспетчеризация через фасад сохранена: модули
 принимают инстанс явно и вызывают сиблинги только через него).
+Geometry (375) — фасад-неймспейс 77 + GeometryRayTri 294 +
+GeometryPlane 62 + GeometryScreen 31 (IIFE-scratch стал модульным).
 SculptBase (445) — фасад 174 + SculptBaseMath 166 + SculptBaseFlow 136 +
 SculptBaseDynTopo 82 (все вызовы, включая полиморфный stroke(),
 диспетчеризуются через инстанс инструмента). Remesh (481) —

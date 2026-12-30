@@ -44,7 +44,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   brings it to 266 tests; SculptBase characterization
   (`test/sculptbase.test.mjs`: stroke lifecycle/throttling, picking
   dispatch order, laplacian smoothing rules, dynamic-topology
-  routing, mask filters) brings it to 312 tests.
+  routing, mask filters) brings it to 312 tests; extended Geometry
+  characterization (Ericson zones, ray-cast epsilon behavior,
+  plane/line quirks) brings it to 336 tests.
 
 ### Added
 
@@ -137,6 +139,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The test loader now resolves the full Scene/Gui module graph under
   Node (yagui/sketchfab/zip/file-saver stubs); modules receive the
   app instance explicitly and dispatch back through the facade.
+- `Geometry.js` decomposed (375 → 77-line namespace facade plus
+  `GeometryRayTri.js`, `GeometryPlane.js`, `GeometryScreen.js`);
+  characterization in `test/geometry.test.mjs` extended with all
+  point-triangle distance zones and ray-cast epsilon edges. The
+  IIFE scratch vectors are now module-level (same semantics).
 - `SculptBase.js` decomposed (445 → 174-line facade class plus
   `SculptBaseFlow.js`, `SculptBaseMath.js`, `SculptBaseDynTopo.js`);
   covered by new characterization tests (`test/sculptbase.test.mjs`).
