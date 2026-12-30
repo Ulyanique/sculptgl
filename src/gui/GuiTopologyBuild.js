@@ -30,7 +30,7 @@ function init(gui, guiParent) {
     menu.addTitle(TR('remeshTitle'));
     gui._ctrlRes1 = menu.addSlider(TR('remeshResolution'), Remesh.RESOLUTION, cbResolution, 8, 400, 1);
     menu.addCheckbox(TR('remeshBlock'), Remesh, 'BLOCK');
-    menu.addButton(TR('remeshRemesh'), gui, 'remesh');
+    menu.addButton(TR('remeshRemesh'), gui, 'remesh', 'R');
 
     // marching cube remeshing
     menu.addTitle(TR('remeshTitleMC'));

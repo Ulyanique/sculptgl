@@ -59,7 +59,7 @@ function bindCtrl(c, a, b) {
 }
 function fakeMenu(log) {
   return {
-    _closed: false, _visibility: undefined, _sliders: [], _checks: [],
+    _closed: false, _visibility: undefined, _sliders: [], _checks: [], _buttons: [],
     close() { this._closed = true; log.push('menu.close'); },
     setVisibility(v) { this._visibility = v; },
     addTitle(t) { log.push('addTitle(' + t + ')'); return fakeCtrl('title', t); },
@@ -68,7 +68,7 @@ function fakeMenu(log) {
       c._min = min; c._max = max; this._sliders.push(c); return c;
     },
     addCheckbox(label, a, b) { const c = bindCtrl(fakeCtrl('check', label), a, b); this._checks.push(c); return c; },
-    addButton(label) { return fakeCtrl('btn', label); },
+    addButton(label, a, b, shortcut) { this._buttons.push({ label, shortcut }); return fakeCtrl('btn', label); },
     addDualButton(l1, l2) { return [fakeCtrl('dual', l1), fakeCtrl('dual', l2)]; }
   };
 }
@@ -170,6 +170,11 @@ describe('GuiTopology construction', () => {
     // dynamic checkbox starts off, dynamic sub-controls hidden after init
     assert.equal(gt._ctrlDynamic.getValue(), false);
     assert.deepEqual(dynVis(gt), [false, false, false]);
+    // voxel remesh button advertises the R shortcut; MC remesh has none
+    // (both are labelled 'Remesh' in English, so check call order)
+    assert.equal(menu._buttons.length, 2);
+    assert.equal(menu._buttons[0].shortcut, 'R');
+    assert.equal(menu._buttons[1].shortcut, undefined);
   });
 
   it('updateDynamicVisibility toggles the three dynamic sub-controls', () => {

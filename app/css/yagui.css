@@ -491,6 +491,14 @@ body {
   display: none;
 }
 
+/* Shortcut hints rendered by yagui MenuButton (4th addButton arg);
+   the topbar-specific rule above covers only the top bar. */
+.shortcut {
+  float: right;
+  font-style: oblique;
+  margin-right: 11px;
+}
+
 /* Accessibility: visible keyboard focus (shown only for keyboard
    navigation, not mouse clicks). */
 :focus-visible {

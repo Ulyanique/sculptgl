@@ -58,7 +58,12 @@
 
 ### UX и доступность
 
-- [ ] Подсказки горячих клавиш в UI (сейчас шорткаты видны только в тултипах).
+- [x] Подсказки горячих клавиш в UI: кнопки с реальными шорткатами теперь
+      показывают хинт справа (Ctrl+O/I, Ctrl+E, Ctrl+Alt+N, R — поверх
+      существовавших Ctrl+Z/Y). Вендорный `BaseContainer.addButton`
+      (сайдбар) научился параметру shortcut по аналогии с MenuButton.
+      Dual-кнопки камеры (F/T/L/Space) по-прежнему полагаются на подсказки
+      в самих лейблах.
 - [x] `prefers-reduced-motion`: анимированные движения камеры мгновенно
       переходят в конечное состояние (`CameraAnim.delay`), CSS-транзишны
       отключены медиа-запросом в `app/css/yagui.css`; там же видимый
@@ -79,7 +84,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 717 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 721 тест), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).

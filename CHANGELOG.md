@@ -37,6 +37,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Keyboard shortcut hints are now shown on the buttons that have them
+  (Import Ctrl+O/I, Export OBJ Ctrl+E, Clear scene Ctrl+Alt+N, Voxel
+  remesh R — in addition to the existing Undo/Redo Ctrl+Z/Y). The vendored
+  yagui `BaseContainer.addButton` learned the optional shortcut argument
+  (sidebar panels), mirroring `MenuButton`.
 - Full project documentation: `docs/ARCHITECTURE.md` (module map, render and
   sculpting pipelines, decomposition status, test coverage map) and
   `CONTRIBUTING.md` (setup, commands, style/testing rules).
@@ -115,6 +120,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Accessibility: `prefers-reduced-motion` honored by camera animations
   (instant jump via CameraAnim.delay) and CSS transitions, plus a visible
   `:focus-visible` outline; brings it to 717 tests.
+  Keyboard shortcut hints on menu buttons (CTRL+O/I, CTRL+E, CTRL+ALT+N,
+  R) incl. a vendored yagui BaseContainer patch; brings it to 721 tests.
 
 ### Added
 

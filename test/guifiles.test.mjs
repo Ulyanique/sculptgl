@@ -22,8 +22,9 @@ function fakeCtrl() {
 }
 function fakeMenu() {
   return {
+    _buttons: [],
     addTitle() { return fakeCtrl(); },
-    addButton() { return fakeCtrl(); },
+    addButton(...args) { this._buttons.push(args); return fakeCtrl(); },
     addCheckbox() { return fakeCtrl(); },
     addSlider() { return fakeCtrl(); }
   };
@@ -40,6 +41,18 @@ function makeGuiFiles() {
   const ctrlGui = { _main: main, exportSketchfab() {} };
   return new GuiFiles({ addMenu: () => fakeMenu() }, ctrlGui);
 }
+
+describe('GuiFiles construction', () => {
+  it('import/export buttons carry their keyboard shortcut hints', () => {
+    const gf = makeGuiFiles();
+    const byMethod = (m) => gf._menu._buttons.find((a) => a[2] === m);
+    assert.equal(byMethod('addFile')[3], 'CTRL+O/I');
+    assert.equal(byMethod('saveFileAsOBJ')[3], 'CTRL+E');
+    // buttons without shortcuts pass no hint
+    assert.equal(byMethod('saveFileAsSGL')[3], undefined);
+    assert.equal(byMethod('saveFileAsPLY')[3], undefined);
+  });
+});
 
 describe('GuiFiles._save zip path', () => {
   it('wires worker zip writer, streams add->close, and passes a function error callback', () => {
