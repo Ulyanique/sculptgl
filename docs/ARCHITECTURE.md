@@ -99,9 +99,10 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   `VertexCacheScore.js` (`computeCacheScore`, ACMR/ACTVR),
   `VertexCachePost.js` (Tipsy post-transform перестановка граней),
   `VertexCachePre.js` (pre-transform компакция/ремап вершин).
-- `src/mesh/MeshOctree.js` — построение/инкрементальное обновление
-  октаэдра, `computeAabb`, сбор граней по лучу/сфере (`intersectRay`,
-  `intersectSphere`), балансировка листьев.
+- `src/mesh/MeshOctree.js` — фасад-реэкспорт: `MeshOctreeBuild.js`
+  (построение октаэдра, `computeAabb`), `MeshOctreeUpdate.js`
+  (инкрементальное обновление и балансировка листьев),
+  `MeshOctreeQuery.js` (сбор граней по лучу/сфере).
 - `src/mesh/MeshDrawArrays.js` — фасад (setAlreadyDrawArrays + реэкспорт):
   `MeshDrawArraysUpdate.js` — неиндексированные (soup) позиции/нормали/
   цвета/материалы по треугольникам; `MeshDrawArraysTexCoord.js` — UV-soup.

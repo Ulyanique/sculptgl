@@ -80,6 +80,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   brings it to 595 tests.
   MeshDrawArrays characterization (soup expansion values, partial-update
   staleness, texcoord *3-stride NaN quirk) brings it to 604 tests.
+  MeshOctree characterization (root AABB margins/thickness, leaf
+  loose expansion, balance FLAG, fan leaf accounting) brings it to
+  616 tests.
 
 ### Added
 
