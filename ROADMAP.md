@@ -82,6 +82,18 @@
       переходят в конечное состояние (`CameraAnim.delay`), CSS-транзишны
       отключены медиа-запросом в `app/css/yagui.css`; там же видимый
       `:focus-visible` контур для клавиатурной навигации.
+- [x] Клавиатурная доступность виджетов yagui (вендорные патчи):
+      топбар-меню фокусируемы и открываются Enter/Space (`:focus-within`
+      + клик-тоггл для тача, aria-expanded/haspopup), пункты меню —
+      role=menuitem с Enter/Space/Esc; слайдеры — role=slider со
+      стрелками/Home/End и синхронным aria-valuenow; пады цвета
+      (hue/saturation/alpha) фокусируемы и управляются стрелками
+      (попап цвета открывается по :focus-within); aria-label'ы из
+      имён виджетов; canvas получил tabindex=0 во всех шаблонах.
+      Клавиши в виджетах не протекают в глобальные шорткаты
+      (stopPropagation). Известное ограничение: чекбокс с клавиатуры
+      (Space на самом input) меняет checked нативно, но колбэк
+      виджета не вызывается — давнее поведение, не чинилось здесь.
 - [ ] Проверка жестов на реальном тач-устройстве (Pointer Events recognizer).
 
 ### Безопасность и хостинг
@@ -98,7 +110,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 749 тест), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 755 тест), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).

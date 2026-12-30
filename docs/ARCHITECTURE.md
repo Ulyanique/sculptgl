@@ -214,7 +214,11 @@ Sketchfab/Materialise/Sculpteo (XHR + zip.js воркеры из `app/worker/`).
 
 ## GUI и локализация
 
-yagui (вендорнут в `lib/yagui/`, патч под CSP в Topbar). Панели:
+yagui (вендорнут в `lib/yagui/`; вендорные патчи: CSP в Topbar,
+shortcut-подсказки в BaseContainer, клавиатурная доступность —
+фокусируемые меню/пункты, slider/color-пады со стрелками, aria-label'ы
+и `:focus-within`-открытие меню/попапа цвета в `app/css/yagui.css`).
+Панели:
 `GuiMain`-контейнер собирает GuiFiles/GuiScene/GuiBackground/
 GuiCamera/GuiRendering/GuiSculpting(+Tools)/GuiTopology/GuiMesh/
 GuiStates/GuiTablet. Локали — `src/gui/tr/*.js` (10 языков): английский бандлится всегда

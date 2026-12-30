@@ -41,6 +41,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   opaque), and constant fullscreen merge/FXAA/contour-composite
   passes. Covered by `test/frameprofiler.test.mjs` and a browser
   probe across mesh sizes with/without the contour pass.
+- Keyboard accessibility for the vendored yagui widgets (minimal
+  patches in `lib/yagui/`, behavior-preserving for mouse users):
+  topbar menus are focusable triggers (`aria-haspopup`/`expanded`,
+  Enter/Space toggles, CSS `:focus-within` opens while tabbing
+  through items, click-toggle for touch), menu rows are
+  `role=menuitem` activated by Enter/Space (Escape blurs), sliders
+  gained `role=slider` with arrow/Home/End keys and synced
+  `aria-valuenow`, color pads (hue/saturation/alpha) are focusable
+  and arrow-operable (the popup now also opens on `:focus-within`
+  instead of hover only), container widgets label their controls
+  from their names, buttons are `type=button`, and the canvas
+  became focusable (`tabindex=0` in all page templates). Widget
+  keys stop propagation so global sculpting shortcuts don't fire
+  while adjusting a control. Covered by `test/yagui.test.mjs` and
+  a browser probe (keyboard-opened topbar menu, Tab into items).
 
 ## [1.0.0] - 2026-12-29
 

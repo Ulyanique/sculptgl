@@ -305,6 +305,13 @@ body {
   pointer-events: auto;
 }
 
+/* Keyboard access: popup (display:none subtree) must open on focus,
+   otherwise its pads can never receive focus. */
+.gui-widget-color:focus-within > input + div {
+  display: block;
+  pointer-events: auto;
+}
+
 .gui-widget-color > input + div {
   display: none;
   position: absolute;
@@ -444,6 +451,20 @@ body {
 }
 
 .gui-topbar ul > li:hover > ul {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  top: 30px;
+}
+
+/* Keyboard access: same open state while focus is inside the menu,
+   plus the click-toggled .gui-menu-expanded state (touch). */
+.gui-topbar ul > li:focus-within {
+  color: #fff;
+}
+
+.gui-topbar ul > li:focus-within > ul,
+.gui-topbar ul > li.gui-menu-expanded > ul {
   display: block;
   opacity: 1;
   pointer-events: auto;
