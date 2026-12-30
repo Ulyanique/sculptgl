@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'Файл',
   fileImportTitle: 'Импорт',
+  fileTooLarge: 'Файл слишком большой для импорта (макс. 256 МБ).',
   fileAdd: 'Добавить(obj,sgl,ply,stl)',
   fileAutoMatrix: 'Масштаб-вид',
   fileVertexSRGB: 'Цвета вершин sRGB',

@@ -104,6 +104,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   GuiTopology characterization (multires level ops + alerts, resolution
   slider enable matrix, static<->dynamic conversion, remesh dispatch
   with stubbed remesher, R-key) brings it to 701 tests.
+  Import size limit (256 MiB cap in SculptGLFiles.readFile with localized
+  alert, checked before any FileReader read) brings it to 712 tests.
 
 ### Added
 

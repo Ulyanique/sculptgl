@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'Dosyalar (içeri/dışarı)',
   fileImportTitle: 'İçe Aktar',
+  fileTooLarge: 'Dosya içe aktarmak için çok büyük (en fazla 256 MB).',
   fileAdd: 'Aktar (obj, sgl, ply, stl)',
   fileAutoMatrix: 'Ölçekle ve ortala',
   fileVertexSRGB: 'sRGB verteks renk',

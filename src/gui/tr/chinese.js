@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: '檔案 (匯入/匯出)',
   fileImportTitle: '匯入',
+  fileTooLarge: '文件太大，无法导入（最大 256 MB）。',
   fileAdd: '加入 (obj, sgl, ply, stl)',
   fileAutoMatrix: '縮放並置中',
   fileVertexSRGB: 'sRGB 頂點色彩',

@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: '파일 (가져오기/내보내기)',
   fileImportTitle: '가져오기',
+  fileTooLarge: '파일이 너무 커서 가져올 수 없습니다 (최대 256 MB).',
   fileAdd: '추가 (obj, sgl, ply, stl)',
   fileAutoMatrix: '크기조정 및 중앙정렬',
   fileVertexSRGB: 'sRGB 버텍스 색상',

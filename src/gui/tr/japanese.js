@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'ファイル (インポート/エクスポート)',
   fileImportTitle: null,
+  fileTooLarge: 'ファイルが大きすぎて読み込めません（最大 256 MB）。',
   fileAdd: 'Add (obj, sgl, ply, stl)',
   fileAutoMatrix: null,
   fileVertexSRGB: null,

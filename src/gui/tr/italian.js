@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'Files (importa/esporta)',
   fileImportTitle: 'Importa',
+  fileTooLarge: 'File troppo grande per essere importata (max 256 MB).',
   fileAdd: 'Aggiungi (obj, sgl, ply, stl)',
   fileAutoMatrix: 'Scala e centra',
   fileVertexSRGB: 'sRGB vertex color',

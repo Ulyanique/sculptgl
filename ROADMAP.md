@@ -63,13 +63,15 @@
 - [x] Локальные шрифты: Open Sans 400/600 (fontsource, OFL) вендорятся в
       `app/fonts/` + `app/css/fonts.css`; Google Fonts убран из шаблонов
       и CSP — приложение полностью офлайн.
-- [ ] Лимиты размеров файлов при импорте (парсеры уже устойчивы к мусору).
+- [x] Лимит размера файлов при импорте: 256 МиБ в `SculptGLFiles.readFile`
+      (алерт `fileTooLarge` во всех 10 локалях, проверка до чтения; файлы
+      по URL через XHR не ограничены — размер там неизвестен заранее).
 
 ## Готово (PR #1)
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 701 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 712 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).

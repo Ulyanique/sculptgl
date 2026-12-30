@@ -3,6 +3,13 @@
 // Scene.loadScene. Functions take the SculptGL instance
 // explicitly. Extracted from SculptGL.js.
 
+import TR from 'gui/GuiTR';
+
+// Imports larger than this are rejected before reading: parsers
+// are robust against garbage input, but a multi-gigabyte file
+// would still freeze/OOM the tab while being read into memory.
+var MAX_FILE_SIZE = 256 * 1024 * 1024;
+
 ////////////////
 // LOAD FILES
 ////////////////
@@ -31,6 +38,12 @@ function readFile(app, file, ftype) {
   if (!fileType)
     return;
 
+  if (file.size > MAX_FILE_SIZE) {
+    window.alert(TR('fileTooLarge'));
+    document.getElementById('fileopen').value = '';
+    return;
+  }
+
   var reader = new FileReader();
   var self = app;
   reader.onload = function (evt) {
@@ -45,4 +58,4 @@ function readFile(app, file, ftype) {
 }
 
 
-export default { getFileType, loadFiles, readFile };
+export default { getFileType, loadFiles, readFile, MAX_FILE_SIZE };
