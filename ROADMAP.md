@@ -62,7 +62,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 359 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 395 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -78,6 +78,11 @@
       с AABB детей, инварианты build, инклюзивная граница sphere-
       запроса, асимметричные границы addFace, ранний стоп
       expandsAabbLoose.
+- [x] Декомпозиция Masking.js (361 → фасад + MaskingOps + MaskingExtract)
+      под тестами (`test/masking.test.mjs`): falloff-квирки
+      (hardness=1 красит всё, hardness=0 ноль на границе радиуса),
+      sharpen-снап ≤0.5 → 0, extract-мостики с обрезкой по
+      аллокации 3·nbFaces, слои по нормалям ±eps.
 - [x] Декомпозиция Geometry.js (375 → фасад 77 + GeometryRayTri 294 +
       GeometryPlane 62 + GeometryScreen 31) под расширенными тестами
       (`test/geometry.test.mjs`): все 7 зон Эриксона, эпсилон-поведение

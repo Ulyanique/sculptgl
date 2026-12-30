@@ -48,7 +48,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   characterization (Ericson zones, ray-cast epsilon behavior,
   plane/line quirks) brings it to 336 tests; OctreeCell
   characterization (center routing, build invariants, query
-  boundary semantics, pruning) brings it to 359 tests.
+  boundary semantics, pruning) brings it to 359 tests; Masking
+  characterization (paint falloff quirks, blur/sharpen/clear/invert
+  state patterns, extract mirroring/bridges/capacity truncation)
+  brings it to 395 tests.
 
 ### Added
 

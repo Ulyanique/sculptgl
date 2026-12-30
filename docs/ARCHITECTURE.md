@@ -229,6 +229,8 @@ OctreeCell (378) — фасад 107 + OctreeBuild 149 + OctreeMutate 105 +
 OctreeQuery 99 (общий STACK и child-конструктор — runtime-цикл
 через фасад). Geometry (375) — фасад-неймспейс 77 + GeometryRayTri 294 +
 GeometryPlane 62 + GeometryScreen 31 (IIFE-scratch стал модульным).
+Masking (361) — фасад 106 + MaskingOps 108 + MaskingExtract 225
+(paint/blur/sharpen/clear/invert; extract-зеркало/мосты/слои).
 SculptBase (445) — фасад 174 + SculptBaseMath 166 + SculptBaseFlow 136 +
 SculptBaseDynTopo 82 (все вызовы, включая полиморфный stroke(),
 диспетчеризуются через инстанс инструмента). Remesh (481) —
