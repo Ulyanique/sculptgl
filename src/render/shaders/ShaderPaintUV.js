@@ -16,11 +16,11 @@ ShaderPaintUV.activeAttributes = {
 };
 
 ShaderPaintUV.vertex = [
-  'attribute vec2 aTexCoord;',
-  'attribute vec3 aColor;',
-  'attribute vec3 aMaterial;',
-  'varying vec3 vColor;',
-  'varying vec2 vMaterial;',
+  'in vec2 aTexCoord;',
+  'in vec3 aColor;',
+  'in vec3 aMaterial;',
+  'out vec3 vColor;',
+  'out vec2 vMaterial;',
   'void main() {',
   '  vColor = aColor;',
   '  vMaterial = aMaterial.xy;',
@@ -29,11 +29,11 @@ ShaderPaintUV.vertex = [
 ].join('\n');
 
 ShaderPaintUV.fragment = [
-  'varying vec3 vColor;',
-  'varying vec2 vMaterial;',
+  'in vec3 vColor;',
+  'in vec2 vMaterial;',
   'uniform int uChannelPaint;',
   'void main() {',
-  '  gl_FragColor = vec4(uChannelPaint == 0 ? vColor : uChannelPaint == 1 ? vMaterial.xxx : vMaterial.yyy, 1.0);',
+  '  pc_fragColor = vec4(uChannelPaint == 0 ? vColor : uChannelPaint == 1 ? vMaterial.xxx : vMaterial.yyy, 1.0);',
   '}'
 ].join('\n');
 

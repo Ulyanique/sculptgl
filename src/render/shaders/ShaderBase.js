@@ -38,19 +38,16 @@ ShaderBase.strings.fragColorUniforms = [
   'uniform int uDarken;',
   'uniform float uCurvature;',
   'uniform float uFov;',
-  'varying float vMasking;',
+  'in float vMasking;',
   'uniform int uFlat;'
 ].join('\n');
 ShaderBase.strings.fragColorFunction = [
   curvatureGLSL,
   colorSpaceGLSL,
-  '#extension GL_OES_standard_derivatives : enable',
+  // Screen-space derivatives are core in GLSL ES 3.00 (WebGL2):
+  // no GL_OES_standard_derivatives extension needed.
   'vec3 getNormal() {',
-  '  #ifndef GL_OES_standard_derivatives',
-  '    return normalize(gl_FrontFacing ? vNormal : -vNormal);',
-  '  #else',
   '    return uFlat == 0 ? normalize(gl_FrontFacing ? vNormal : -vNormal) : -normalize(cross(dFdy(vVertex), dFdx(vVertex)));',
-  '  #endif',
   '}',
   'vec4 encodeFragColor(const in vec3 frag, const in float alpha) {',
   '  vec3 col = computeCurvature(vVertex, vNormal, frag, uCurvature, uFov);',
@@ -62,7 +59,7 @@ ShaderBase.strings.fragColorFunction = [
   '}'
 ].join('\n');
 
-var processShader = function (str) {
+var processShader = function (str, isFragment) {
   // move extension enable/require to the top of file
   var extensions = '';
   var matches = str.match(/^\s*(#extension).*/gm);
@@ -81,7 +78,10 @@ var processShader = function (str) {
 
   var version = '';
   if (str.indexOf('#version') === -1) {
-    version += '#version 100\n';
+    // GLSL ES 3.00 (WebGL2). The sources were converted accordingly:
+    // attribute->in, varying->in/out, texture2D->texture, and the
+    // fragment output is declared below (was gl_FragColor).
+    version += '#version 300 es\n';
   }
 
   var precision = '';
@@ -90,7 +90,9 @@ var processShader = function (str) {
     precision += '#ifdef GL_FRAGMENT_PRECISION_HIGH\n  precision highp float;\n#else\n  precision mediump float;\n#endif\n';
   }
 
-  str = version + extensions + precision + str;
+  var fragmentOut = isFragment ? 'layout(location = 0) out vec4 pc_fragColor;\n' : '';
+
+  str = version + extensions + precision + fragmentOut + str;
   return str;
 };
 
@@ -102,11 +104,11 @@ ShaderBase.getOrCreate = function (gl) {
   var fname = '\n#define SHADER_NAME ' + this.fragmentName + '\n';
 
   var vShader = gl.createShader(gl.VERTEX_SHADER);
-  gl.shaderSource(vShader, processShader(this.vertex + vname));
+  gl.shaderSource(vShader, processShader(this.vertex + vname, false));
   gl.compileShader(vShader);
 
   var fShader = gl.createShader(gl.FRAGMENT_SHADER);
-  gl.shaderSource(fShader, processShader(this.fragment + fname));
+  gl.shaderSource(fShader, processShader(this.fragment + fname, true));
   gl.compileShader(fShader);
 
   var program = this.program = gl.createProgram();

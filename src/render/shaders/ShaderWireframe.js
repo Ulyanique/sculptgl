@@ -13,8 +13,8 @@ ShaderWireframe.activeAttributes = {
 ShaderWireframe.uniformNames = ['uMVP', 'uEM'];
 
 ShaderWireframe.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aMaterial;',
   'uniform mat4 uMVP;',
   'uniform mat4 uEM;',
   'void main() {',
@@ -27,7 +27,7 @@ ShaderWireframe.vertex = [
 
 ShaderWireframe.fragment = [
   'void main() {',
-  '  gl_FragColor = vec4(0.0, 0.0, 0.0, 0.4);',
+  '  pc_fragColor = vec4(0.0, 0.0, 0.0, 0.4);',
   '}'
 ].join('\n');
 

@@ -14,9 +14,9 @@ ShaderBackground.attributes = {};
 ShaderBackground.uniformNames = ['uTexture0', 'uBackgroundType', 'uIblTransform', 'uSPH', 'uBlur', 'uEnvSize'];
 
 ShaderBackground.vertex = [
-  'attribute vec2 aVertex;',
-  'attribute vec2 aTexCoord;',
-  'varying vec2 vTexCoord;',
+  'in vec2 aVertex;',
+  'in vec2 aTexCoord;',
+  'out vec2 vTexCoord;',
   'void main() {',
   '  vTexCoord = aTexCoord;',
   '  gl_Position = vec4(aVertex, 1.0, 1.0);',
@@ -24,7 +24,7 @@ ShaderBackground.vertex = [
 ].join('\n');
 
 ShaderBackground.fragment = [
-  'varying vec2 vTexCoord;',
+  'in vec2 vTexCoord;',
   ShaderBase.strings.colorSpaceGLSL,
   pbrGLSL,
   mainBackgroundGLSL

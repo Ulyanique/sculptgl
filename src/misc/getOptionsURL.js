@@ -145,6 +145,7 @@ var getOptionsURL = function () {
   options.matcap = queryInteger(params.matcap, 0, Infinity, 3); // [0-inf]
   options.shader = getEnum(Enums.Shader, params.shader, Enums.Shader.MATCAP); // pbr/matcap/normal/uv
   options.filmic = queryBool(params.filmic, false);
+  options.profile = queryBool(params.profile, false); // frame profiler HUD (?profile)
 
   options.modelurl = params.modelurl;
 

@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'Filer (import/export)',
   fileImportTitle: 'Importera',
+  fileTooLarge: 'Filen är för stor för att importera (max 256 MB).',
   fileAdd: 'Lägg till (obj, sgl, ply, stl)',
   fileAutoMatrix: 'Skala och centrera',
   fileVertexSRGB: 'sRGB vertexfärg',
@@ -208,7 +209,10 @@ var TR = {
 
   alphaNone: 'Ingen',
   alphaSquare: 'Fyrkant',
-  alphaSkin: 'Hud'
+  alphaSkin: 'Hud',
+  remeshTitleMC: 'Voxel-remeshing (manifold tris)',
+  remeshRemeshMC: 'Bygg om mesh',
+  remeshSmoothingMC: 'Mjuka upp topologin'
 };
 
 export default TR;

@@ -14,10 +14,10 @@ ShaderFlat.uniformNames = ['uColor'];
 Array.prototype.push.apply(ShaderFlat.uniformNames, ShaderBase.uniformNames.commonUniforms);
 
 ShaderFlat.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aMaterial;',
   ShaderBase.strings.vertUniforms,
-  'varying vec3 vVertex;',
+  'out vec3 vVertex;',
   'void main() {',
   '  vec4 vertex4 = vec4(aVertex, 1.0);',
   '  gl_Position = uMVP * mix(vertex4, uEM * vertex4, aMaterial.z);',
@@ -27,7 +27,7 @@ ShaderFlat.vertex = [
 ShaderFlat.fragment = [
   'uniform vec3 uColor;',
   'void main() {',
-  '  gl_FragColor = vec4(uColor, 1.0);',
+  '  pc_fragColor = vec4(uColor, 1.0);',
   '}'
 ].join('\n');
 

@@ -14,13 +14,13 @@ ShaderFxaa.attributes = {};
 ShaderFxaa.uniformNames = ['uTexture0', 'uInvSize'];
 
 ShaderFxaa.vertex = [
-  'attribute vec2 aVertex;',
+  'in vec2 aVertex;',
   'uniform vec2 uInvSize;',
-  'varying vec2 vUVNW;',
-  'varying vec2 vUVNE;',
-  'varying vec2 vUVSW;',
-  'varying vec2 vUVSE;',
-  'varying vec2 vUVM;',
+  'out vec2 vUVNW;',
+  'out vec2 vUVNE;',
+  'out vec2 vUVSW;',
+  'out vec2 vUVSE;',
+  'out vec2 vUVM;',
   'void main() {',
   '  vUVM = aVertex * 0.5 + 0.5;',
   '  vUVNW = vUVM + vec2(-1.0, -1.0) * uInvSize;',
@@ -34,15 +34,15 @@ ShaderFxaa.vertex = [
 ShaderFxaa.fragment = [
   'uniform sampler2D uTexture0;',
   'uniform vec2 uInvSize;',
-  'varying vec2 vUVNW;',
-  'varying vec2 vUVNE;',
-  'varying vec2 vUVSW;',
-  'varying vec2 vUVSE;',
-  'varying vec2 vUVM;',
+  'in vec2 vUVNW;',
+  'in vec2 vUVNE;',
+  'in vec2 vUVSW;',
+  'in vec2 vUVSE;',
+  'in vec2 vUVM;',
   fxaaGLSL,
   ShaderBase.strings.colorSpaceGLSL,
   'void main() {',
-  '  gl_FragColor = vec4(fxaa(uTexture0, vUVNW, vUVNE, vUVSW, vUVSE, vUVM, uInvSize), 1.0);',
+  '  pc_fragColor = vec4(fxaa(uTexture0, vUVNW, vUVNE, vUVSW, vUVSE, vUVM, uInvSize), 1.0);',
   '}'
 ].join('\n');
 

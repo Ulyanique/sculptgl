@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: 'Файл',
   fileImportTitle: 'Импорт',
+  fileTooLarge: 'Файл слишком большой для импорта (макс. 256 МБ).',
   fileAdd: 'Добавить(obj,sgl,ply,stl)',
   fileAutoMatrix: 'Масштаб-вид',
   fileVertexSRGB: 'Цвета вершин sRGB',
@@ -208,7 +209,10 @@ var TR = {
 
   alphaNone: 'Нет',
   alphaSquare: 'Квадрат',
-  alphaSkin: 'Кожа'
+  alphaSkin: 'Кожа',
+  remeshTitleMC: 'Воксельный ремешинг (manifold tris)',
+  remeshRemeshMC: 'Перестроить',
+  remeshSmoothingMC: 'Сглаживание топологии'
 };
 
 export default TR;

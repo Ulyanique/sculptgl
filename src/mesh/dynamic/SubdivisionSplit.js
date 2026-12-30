@@ -1,0 +1,241 @@
+// Detection and edge splitting for adaptive subdivision.
+//
+// findSplit picks the longest edge of a triangle when it exceeds the
+// detail threshold (gated by brush falloff and the mask channel);
+// halfEdgeSplit cuts that edge at its midpoint — linearly, or pushed
+// along the averaged normal by an angle-proportional offset — and
+// registers the shared midpoint vertex in the edge map so neighbors
+// crack-fill against the same vertex. Extracted from Subdivision.js;
+// operates on the SubData singleton set up by the driver.
+
+import { vec3 } from 'gl-matrix';
+import Utils from 'misc/Utils';
+import Geometry from 'math3d/Geometry';
+import SubData from 'mesh/dynamic/SubdivisionData';
+
+/** Find the edge to be split (0 otherwise) */
+var findSplit = (function () {
+  var v1 = [0.0, 0.0, 0.0];
+  var v2 = [0.0, 0.0, 0.0];
+  var v3 = [0.0, 0.0, 0.0];
+  var tis = Geometry.triangleInsideSphere;
+  var pit = Geometry.pointInsideTriangle;
+  return function (iTri, checkInsideSphere) {
+    var mesh = SubData._mesh;
+    var vAr = mesh.getVertices();
+    var fAr = mesh.getFaces();
+
+    var id = iTri * 4;
+    var ind1 = fAr[id] * 3;
+    var ind2 = fAr[id + 1] * 3;
+    var ind3 = fAr[id + 2] * 3;
+    v1[0] = vAr[ind1];
+    v1[1] = vAr[ind1 + 1];
+    v1[2] = vAr[ind1 + 2];
+    v2[0] = vAr[ind2];
+    v2[1] = vAr[ind2 + 1];
+    v2[2] = vAr[ind2 + 2];
+    v3[0] = vAr[ind3];
+    v3[1] = vAr[ind3 + 1];
+    v3[2] = vAr[ind3 + 2];
+
+    if (checkInsideSphere && !tis(SubData._center, SubData._radius2, v1, v2, v3) && !pit(SubData._center, v1, v2, v3))
+      return 0;
+
+    var mAr = mesh.getMaterials();
+    var m1 = mAr[ind1 + 2];
+    var m2 = mAr[ind2 + 2];
+    var m3 = mAr[ind3 + 2];
+
+    var length1 = vec3.sqrDist(v1, v2);
+    var length2 = vec3.sqrDist(v2, v3);
+    var length3 = vec3.sqrDist(v1, v3);
+    if (length1 > length2 && length1 > length3) return (m1 + m2) * 0.5 * length1 > SubData._edgeMax2 ? 1 : 0;
+    else if (length2 > length3) return (m2 + m3) * 0.5 * length2 > SubData._edgeMax2 ? 2 : 0;
+    else return (m1 + m3) * 0.5 * length3 > SubData._edgeMax2 ? 3 : 0;
+  };
+})();
+
+/** Detect which triangles to split and the edge that need to be split */
+function initSplit (iTris) {
+  var nbTris = iTris.length;
+
+  var buffer = Utils.getMemory((4 + 1) * nbTris);
+  var iTrisSubd = new Uint32Array(buffer, 0, nbTris);
+  var split = new Uint8Array(buffer, 4 * nbTris, nbTris);
+
+  var acc = 0;
+  for (var i = 0; i < nbTris; ++i) {
+    var iTri = iTris[i];
+    var splitNum = findSplit(iTri, true);
+    if (splitNum === 0) continue;
+    split[acc] = splitNum;
+    iTrisSubd[acc++] = iTri;
+  }
+  return [new Uint32Array(iTrisSubd.subarray(0, acc)), new Uint8Array(split.subarray(0, acc))];
+}
+
+/** Subdivide all the triangles that need to be subdivided */
+function subdivideTriangles (iTrisSubd, split) {
+  var fAr = SubData._mesh.getFaces();
+  var nbTris = iTrisSubd.length;
+  for (var i = 0; i < nbTris; ++i) {
+    var iTri = iTrisSubd[i];
+    var splitNum = split[i];
+    if (splitNum === 0) splitNum = findSplit(iTri);
+    var ind = iTri * 4;
+    if (splitNum === 1) halfEdgeSplit(iTri, fAr[ind], fAr[ind + 1], fAr[ind + 2]);
+    else if (splitNum === 2) halfEdgeSplit(iTri, fAr[ind + 1], fAr[ind + 2], fAr[ind]);
+    else if (splitNum === 3) halfEdgeSplit(iTri, fAr[ind + 2], fAr[ind], fAr[ind + 1]);
+  }
+}
+
+/**
+ * Subdivide one triangle, it simply cut the triangle in two at a given edge.
+ * The position of the vertex is computed as follow :
+ * 1. Initial position of the new vertex at the middle of the edge
+ * 2. Compute normal of the new vertex (average of the two normals of the two vertices defining the edge)
+ * 3. Compute angle between those two normals
+ * 4. Move the new vertex along its normal with a strengh proportional to the angle computed at step 3.
+ */
+function halfEdgeSplit (iTri, iv1, iv2, iv3) {
+  var mesh = SubData._mesh;
+  var vAr = mesh.getVertices();
+  var nAr = mesh.getNormals();
+  var cAr = mesh.getColors();
+  var mAr = mesh.getMaterials();
+  var fAr = mesh.getFaces();
+
+  var pil = mesh.getFacePosInLeaf();
+  var fleaf = mesh.getFaceLeaf();
+  var vrv = mesh.getVerticesRingVert();
+  var vrf = mesh.getVerticesRingFace();
+  var fstf = mesh.getFacesStateFlags();
+  var vstf = mesh.getVerticesStateFlags();
+
+  var vMap = SubData._verticesMap;
+  var key = Math.min(iv1, iv2) + '+' + Math.max(iv1, iv2);
+  var isNewVertex = false;
+  var ivMid = vMap.get(key);
+  if (ivMid === undefined) {
+    ivMid = mesh.getNbVertices();
+    isNewVertex = true;
+    vMap.set(key, ivMid);
+  }
+
+  vrv[iv3].push(ivMid);
+  var id = iTri * 4;
+  fAr[id] = iv1;
+  fAr[id + 1] = ivMid;
+  fAr[id + 2] = iv3;
+  fAr[id + 3] = Utils.TRI_INDEX;
+
+  var iNewTri = mesh.getNbTriangles();
+  id = iNewTri * 4;
+  fAr[id] = ivMid;
+  fAr[id + 1] = iv2;
+  fAr[id + 2] = iv3;
+  fAr[id + 3] = Utils.TRI_INDEX;
+  fstf[iNewTri] = Utils.STATE_FLAG;
+
+  vrf[iv3].push(iNewTri);
+  Utils.replaceElement(vrf[iv2], iTri, iNewTri);
+  var leaf = fleaf[iTri];
+  var iTrisLeaf = leaf._iFaces;
+  fleaf[iNewTri] = leaf;
+  pil[iNewTri] = iTrisLeaf.length;
+  iTrisLeaf.push(iNewTri);
+
+  if (!isNewVertex) {
+    vrv[ivMid].push(iv3);
+    vrf[ivMid].push(iTri, iNewTri);
+    mesh.addNbFace(1);
+    return;
+  }
+
+  //new vertex
+  var id1 = iv1 * 3;
+  var v1x = vAr[id1];
+  var v1y = vAr[id1 + 1];
+  var v1z = vAr[id1 + 2];
+  var n1x = nAr[id1];
+  var n1y = nAr[id1 + 1];
+  var n1z = nAr[id1 + 2];
+
+  var id2 = iv2 * 3;
+  var v2x = vAr[id2];
+  var v2y = vAr[id2 + 1];
+  var v2z = vAr[id2 + 2];
+  var n2x = nAr[id2];
+  var n2y = nAr[id2 + 1];
+  var n2z = nAr[id2 + 2];
+
+  var n1n2x = n1x + n2x;
+  var n1n2y = n1y + n2y;
+  var n1n2z = n1z + n2z;
+  id = ivMid * 3;
+  nAr[id] = n1n2x * 0.5;
+  nAr[id + 1] = n1n2y * 0.5;
+  nAr[id + 2] = n1n2z * 0.5;
+  cAr[id] = (cAr[id1] + cAr[id2]) * 0.5;
+  cAr[id + 1] = (cAr[id1 + 1] + cAr[id2 + 1]) * 0.5;
+  cAr[id + 2] = (cAr[id1 + 2] + cAr[id2 + 2]) * 0.5;
+  mAr[id] = (mAr[id1] + mAr[id2]) * 0.5;
+  mAr[id + 1] = (mAr[id1 + 1] + mAr[id2 + 1]) * 0.5;
+  mAr[id + 2] = (mAr[id1 + 2] + mAr[id2 + 2]) * 0.5;
+
+  if (SubData._linear) {
+    vAr[id] = (v1x + v2x) * 0.5;
+    vAr[id + 1] = (v1y + v2y) * 0.5;
+    vAr[id + 2] = (v1z + v2z) * 0.5;
+  } else {
+    var len = n1x * n1x + n1y * n1y + n1z * n1z;
+    if (len === 0.0) {
+      n1x = 1.0;
+    } else {
+      len = 1.0 / Math.sqrt(len);
+      n1x *= len;
+      n1y *= len;
+      n1z *= len;
+    }
+    len = n2x * n2x + n2y * n2y + n2z * n2z;
+    if (len === 0.0) {
+      n2x = 1.0;
+    } else {
+      len = 1.0 / Math.sqrt(len);
+      n2x *= len;
+      n2y *= len;
+      n2z *= len;
+    }
+    var dot = n1x * n2x + n1y * n2y + n1z * n2z;
+    var angle = 0;
+    if (dot <= -1) angle = Math.PI;
+    else if (dot >= 1) angle = 0;
+    else angle = Math.acos(dot);
+
+    var edgex = v1x - v2x;
+    var edgey = v1y - v2y;
+    var edgez = v1z - v2z;
+    var offset = angle * 0.12;
+    offset *= Math.sqrt(edgex * edgex + edgey * edgey + edgez * edgez);
+    len = n1n2x * n1n2x + n1n2y * n1n2y + n1n2z * n1n2z;
+    if (len > 0) offset /= Math.sqrt(len);
+
+    if ((edgex * (n1x - n2x) + edgey * (n1y - n2y) + edgez * (n1z - n2z)) < 0)
+      offset = -offset;
+    vAr[id] = (v1x + v2x) * 0.5 + n1n2x * offset;
+    vAr[id + 1] = (v1y + v2y) * 0.5 + n1n2y * offset;
+    vAr[id + 2] = (v1z + v2z) * 0.5 + n1n2z * offset;
+  }
+
+  vstf[ivMid] = Utils.STATE_FLAG;
+  vrv[ivMid] = [iv1, iv2, iv3];
+  vrf[ivMid] = [iTri, iNewTri];
+  Utils.replaceElement(vrv[iv1], iv2, ivMid);
+  Utils.replaceElement(vrv[iv2], iv1, ivMid);
+  mesh.addNbVertice(1);
+  mesh.addNbFace(1);
+}
+
+
+export default { findSplit, initSplit, subdivideTriangles, halfEdgeSplit };

@@ -25,6 +25,7 @@ var TR = {
   // file
   fileTitle: '檔案 (匯入/匯出)',
   fileImportTitle: '匯入',
+  fileTooLarge: '文件太大，无法导入（最大 256 MB）。',
   fileAdd: '加入 (obj, sgl, ply, stl)',
   fileAutoMatrix: '縮放並置中',
   fileVertexSRGB: 'sRGB 頂點色彩',
@@ -208,7 +209,11 @@ var TR = {
 
   alphaNone: '無',
   alphaSquare: '方塊',
-  alphaSkin: '皮膚'
+  alphaSkin: '皮膚',
+  sceneDelete: '刪除選取範圍',
+  remeshTitleMC: '立體像素網面重構 (manifold tris)',
+  remeshRemeshMC: '網面重構',
+  remeshSmoothingMC: '放鬆拓撲'
 };
 
 export default TR;

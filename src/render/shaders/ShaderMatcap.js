@@ -52,16 +52,16 @@ ShaderMatcap.uniformNames = ['uTexture0', 'uAlbedo'];
 Array.prototype.push.apply(ShaderMatcap.uniformNames, ShaderBase.uniformNames.commonUniforms);
 
 ShaderMatcap.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aNormal;',
-  'attribute vec3 aColor;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aNormal;',
+  'in vec3 aColor;',
+  'in vec3 aMaterial;',
   ShaderBase.strings.vertUniforms,
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying vec3 vColor;',
-  'varying float vMasking;',
-  'varying vec3 vVertexPres;',
+  'out vec3 vVertex;',
+  'out vec3 vNormal;',
+  'out vec3 vColor;',
+  'out float vMasking;',
+  'out vec3 vVertexPres;',
   'uniform vec3 uAlbedo;',
   'void main() {',
   '  vColor = uAlbedo.x >= 0.0 ? uAlbedo : aColor;',
@@ -83,10 +83,10 @@ ShaderMatcap.vertex = [
 
 ShaderMatcap.fragment = [
   'uniform sampler2D uTexture0;',
-  'varying vec3 vVertex;',
-  'varying vec3 vVertexPres;',
-  'varying vec3 vNormal;',
-  'varying vec3 vColor;',
+  'in vec3 vVertex;',
+  'in vec3 vVertexPres;',
+  'in vec3 vNormal;',
+  'in vec3 vColor;',
   'uniform float uAlpha;',
   ShaderBase.strings.fragColorUniforms,
   ShaderBase.strings.fragColorFunction,
@@ -96,8 +96,8 @@ ShaderMatcap.fragment = [
   '  vec3 nm_x = vec3(-nm_z.z, 0.0, nm_z.x);',
   '  vec3 nm_y = cross(nm_x, nm_z);',
   '  vec2 texCoord = 0.5 + 0.5 * vec2(dot(normal, nm_x), dot(normal, nm_y));',
-  '  vec3 color = sRGBToLinear(texture2D(uTexture0, texCoord).rgb) * sRGBToLinear(vColor);',
-  '  gl_FragColor = encodeFragColor(color, uAlpha);',
+  '  vec3 color = sRGBToLinear(texture(uTexture0, texCoord).rgb) * sRGBToLinear(vColor);',
+  '  pc_fragColor = encodeFragColor(color, uAlpha);',
   '}'
 ].join('\n');
 
@@ -105,8 +105,26 @@ ShaderMatcap.updateUniforms = function (mesh, main) {
   var gl = mesh.getGL();
   var uniforms = this.uniforms;
 
+  var idMatcap = mesh.getMatcap();
+  if (!ShaderMatcap.textures[idMatcap]) {
+    // Lazy-load builtin matcaps on first use; the dummy texture above
+    // covers the first frames. (Custom imports get their texture
+    // created directly by GuiRendering, so they never reach this.)
+    var matcap = ShaderMatcap.matcaps[idMatcap];
+    if (matcap && matcap.path && !matcap._loading) {
+      matcap._loading = true;
+      var img = new Image();
+      img.src = matcap.path;
+      img.onload = function () {
+        ShaderMatcap.createTexture(gl, img, idMatcap);
+        if (main && main.render) main.render();
+      };
+      img.onerror = function () { matcap._loading = false; };
+    }
+  }
+
   gl.activeTexture(gl.TEXTURE0);
-  mesh.setTexture0(ShaderMatcap.textures[mesh.getMatcap()]);
+  mesh.setTexture0(ShaderMatcap.textures[idMatcap]);
   gl.bindTexture(gl.TEXTURE_2D, mesh.getTexture0() || this.getDummyTexture(gl));
   gl.uniform1i(uniforms.uTexture0, 0);
 

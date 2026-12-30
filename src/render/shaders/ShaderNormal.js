@@ -15,13 +15,13 @@ ShaderNormal.uniformNames = [];
 Array.prototype.push.apply(ShaderNormal.uniformNames, ShaderBase.uniformNames.commonUniforms);
 
 ShaderNormal.vertex = [
-  'attribute vec3 aVertex;',
-  'attribute vec3 aNormal;',
-  'attribute vec3 aMaterial;',
+  'in vec3 aVertex;',
+  'in vec3 aNormal;',
+  'in vec3 aMaterial;',
   ShaderBase.strings.vertUniforms,
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
-  'varying float vMasking;',
+  'out vec3 vVertex;',
+  'out vec3 vNormal;',
+  'out float vMasking;',
   'void main() {',
   '  vMasking = aMaterial.z;',
   '  vNormal = mix(aNormal, uEN * aNormal, vMasking);',
@@ -34,13 +34,13 @@ ShaderNormal.vertex = [
 ].join('\n');
 
 ShaderNormal.fragment = [
-  'varying vec3 vVertex;',
-  'varying vec3 vNormal;',
+  'in vec3 vVertex;',
+  'in vec3 vNormal;',
   'uniform float uAlpha;',
   ShaderBase.strings.fragColorUniforms,
   ShaderBase.strings.fragColorFunction,
   'void main() {',
-  '  gl_FragColor = encodeFragColor(sRGBToLinear(getNormal() * 0.5 + 0.5), uAlpha);',
+  '  pc_fragColor = encodeFragColor(sRGBToLinear(getNormal() * 0.5 + 0.5), uAlpha);',
   '}'
 ].join('\n');
 

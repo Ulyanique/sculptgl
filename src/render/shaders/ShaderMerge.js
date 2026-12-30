@@ -13,8 +13,8 @@ ShaderMerge.attributes = {};
 ShaderMerge.uniformNames = ['uTexture0', 'uTexture1', 'uFilmic'];
 
 ShaderMerge.vertex = [
-  'attribute vec2 aVertex;',
-  'varying vec2 vTexCoord;',
+  'in vec2 aVertex;',
+  'out vec2 vTexCoord;',
   'void main() {',
   '  vTexCoord = aVertex * 0.5 + 0.5;',
   '  gl_Position = vec4(aVertex, 0.5, 1.0);',
@@ -25,17 +25,17 @@ ShaderMerge.fragment = [
   'uniform sampler2D uTexture0;',
   'uniform sampler2D uTexture1;',
   'uniform int uFilmic;',
-  'varying vec2 vTexCoord;',
+  'in vec2 vTexCoord;',
   ShaderBase.strings.colorSpaceGLSL,
   'void main() {',
-  '  vec4 transparent = texture2D(uTexture1, vTexCoord);',
-  '  vec3 color = decodeRGBM(texture2D(uTexture0, vTexCoord))*(1.0-transparent.a) + transparent.rgb;',
+  '  vec4 transparent = texture(uTexture1, vTexCoord);',
+  '  vec3 color = decodeRGBM(texture(uTexture0, vTexCoord))*(1.0-transparent.a) + transparent.rgb;',
   // http://filmicgames.com/archives/75
   '  if(uFilmic == 1){',
   '    vec3 x = max(vec3(0.0), color - vec3(0.004));',
-  '    gl_FragColor = vec4((x*(6.2*x+0.5))/(x*(6.2*x+1.7)+0.06), 1.0);',
+  '    pc_fragColor = vec4((x*(6.2*x+0.5))/(x*(6.2*x+1.7)+0.06), 1.0);',
   '  }else{',
-  '    gl_FragColor = vec4(linearTosRGB(color), 1.0);',
+  '    pc_fragColor = vec4(linearTosRGB(color), 1.0);',
   '  }',
   '}'
 ].join('\n');

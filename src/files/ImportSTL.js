@@ -5,7 +5,10 @@ var Import = {};
 
 /** Import STL file */
 Import.importSTL = function (buffer, gl) {
-  var nbTriangles = new Uint32Array(buffer, 80, 1)[0] || 0;
+  // Buffers shorter than the 84-byte binary preamble cannot hold the
+  // triangle count; reading it would throw. Treat them as ASCII (which
+  // also covers tiny/corrupt files: they simply yield no facets).
+  var nbTriangles = buffer.byteLength >= 84 ? new Uint32Array(buffer, 80, 1)[0] || 0 : 0;
   var isBinary = 84 + (nbTriangles * 50) === buffer.byteLength;
   var vb = isBinary ? Import.importBinarySTL(buffer, nbTriangles) : Import.importAsciiSTL(Utils.ab2str(buffer));
   var vbc;

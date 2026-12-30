@@ -305,6 +305,13 @@ body {
   pointer-events: auto;
 }
 
+/* Keyboard access: popup (display:none subtree) must open on focus,
+   otherwise its pads can never receive focus. */
+.gui-widget-color:focus-within > input + div {
+  display: block;
+  pointer-events: auto;
+}
+
 .gui-widget-color > input + div {
   display: none;
   position: absolute;
@@ -450,6 +457,20 @@ body {
   top: 30px;
 }
 
+/* Keyboard access: same open state while focus is inside the menu,
+   plus the click-toggled .gui-menu-expanded state (touch). */
+.gui-topbar ul > li:focus-within {
+  color: #fff;
+}
+
+.gui-topbar ul > li:focus-within > ul,
+.gui-topbar ul > li.gui-menu-expanded > ul {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  top: 30px;
+}
+
 .gui-topbar ul > li > ul {
   position: absolute;
   top: 20px;
@@ -484,4 +505,33 @@ body {
   border-bottom: 1px solid #444444;
   padding-bottom: 5px;
   margin: 10px 0 10px 0;
+}
+
+/* Hidden file inputs used to trigger native pickers (see index templates). */
+.sg-hidden-input {
+  display: none;
+}
+
+/* Shortcut hints rendered by yagui MenuButton (4th addButton arg);
+   the topbar-specific rule above covers only the top bar. */
+.shortcut {
+  float: right;
+  font-style: oblique;
+  margin-right: 11px;
+}
+
+/* Accessibility: visible keyboard focus (shown only for keyboard
+   navigation, not mouse clicks). */
+:focus-visible {
+  outline: 2px solid #4da3ff;
+  outline-offset: 1px;
+}
+
+/* Accessibility: honor prefers-reduced-motion for CSS transitions.
+   Camera-move animations are handled in CameraAnim.delay. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
