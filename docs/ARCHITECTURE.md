@@ -122,6 +122,12 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   окружения/экспозиции/прозрачности, `GuiRenderingFiles.js` — импорт
   UV-текстуры и маткапов, `GuiRenderingSync.js` — синхронизация
   контролов с текущей сеткой и правила видимости по типу шейдера.
+- `src/gui/GuiSculpting.js` — фасад панели Sculpting (состояние +
+  тонкие делегаты): `GuiSculptingBuild.js` — построение меню,
+  `GuiSculptingTool.js` — переключение инструментов/симметрия,
+  `GuiSculptingAlpha.js` — импорт альфа-текстур, `GuiSculptingKeys.js` —
+  модификаторы Shift/Ctrl/Alt и диспетчер клавиш, `GuiSculptingModal.js` —
+  модальные радиус/интенсивность кисти (мышь).
 - `src/mesh/MeshInit.js` — init-пайплайн: цвета/материалы по умолчанию,
   аллокация массивов (UV-ветка с расширением до nbTexCoords),
   триангуляция для рендера (`initRenderTriangles`/`facesToTriangles`).

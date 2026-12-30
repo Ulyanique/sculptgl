@@ -90,6 +90,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   GuiRendering characterization (menu construction, shader handlers with
   the UV warning quirk, per-shader visibility matrix, UV/matcap file
   imports, wireframe key) brings it to 646 tests.
+  GuiSculpting characterization (tool switching visibility, Shift/Ctrl/Alt
+  modifier overrides with restore-on-release, modal radius/intensity
+  gestures, picker/negative/delete keys, alpha import) brings it to
+  673 tests.
 
 ### Added
 
