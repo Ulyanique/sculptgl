@@ -22,6 +22,11 @@ function delay(camera, cb, duration, name) {
   if (camera._timers[nTimer])
     camera.clearTimerN(nTimer);
 
+  // Respect prefers-reduced-motion: animated camera moves jump
+  // straight to their end state instead of interpolating.
+  if (duration > 0.0 && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    duration = 0.0;
+
   if (duration === 0.0)
     return cb(1.0);
   else if (duration < 0.0)

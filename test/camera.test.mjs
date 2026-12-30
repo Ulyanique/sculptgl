@@ -300,6 +300,62 @@ describe('Camera delay machinery', () => {
     }
   });
 
+  it('prefers-reduced-motion makes timed delays jump straight to the end state', () => {
+    const { cam } = makeCam();
+    const realMM = globalThis.matchMedia;
+    const realSI = globalThis.setInterval;
+    let intervalScheduled = false;
+    globalThis.matchMedia = (q) => ({ matches: q === '(prefers-reduced-motion: reduce)' });
+    globalThis.setInterval = () => { intervalScheduled = true; return 1; };
+    try {
+      const calls = [];
+      cam.delay((dr, r) => calls.push([dr, r]), 200, 'snap');
+      assert.deepEqual(calls, [[1, undefined]]); // applied immediately, like duration=0
+      assert.equal(intervalScheduled, false);
+      assert.ok(!cam._timers.snap);
+    } finally {
+      globalThis.matchMedia = realMM;
+      globalThis.setInterval = realSI;
+    }
+  });
+
+  it('without reduced-motion preference the timed path still schedules ticks', () => {
+    const { cam } = makeCam();
+    const realMM = globalThis.matchMedia;
+    const realSI = globalThis.setInterval;
+    let intervalScheduled = false;
+    globalThis.matchMedia = () => ({ matches: false });
+    globalThis.setInterval = () => { intervalScheduled = true; return 55; };
+    try {
+      const calls = [];
+      cam.delay((dr, r) => calls.push([dr, r]), 200, 'snap');
+      assert.deepEqual(calls, []); // not applied synchronously
+      assert.equal(intervalScheduled, true);
+      assert.equal(cam._timers.snap, 55);
+      cam.clearTimerN('snap');
+    } finally {
+      globalThis.matchMedia = realMM;
+      globalThis.setInterval = realSI;
+    }
+  });
+
+  it('missing matchMedia (older engines) falls back to timed delays', () => {
+    const { cam } = makeCam();
+    const realMM = globalThis.matchMedia;
+    const realSI = globalThis.setInterval;
+    let intervalScheduled = false;
+    delete globalThis.matchMedia;
+    globalThis.setInterval = () => { intervalScheduled = true; return 56; };
+    try {
+      cam.delay(() => {}, 200, 'snap');
+      assert.equal(intervalScheduled, true);
+      cam.clearTimerN('snap');
+    } finally {
+      globalThis.matchMedia = realMM;
+      globalThis.setInterval = realSI;
+    }
+  });
+
   it('delta appliers accumulate, update the view and render', () => {
     const { cam, state } = sized();
     cam._translateDelta([2, 0, 0], 0.5);

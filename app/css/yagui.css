@@ -490,3 +490,19 @@ body {
 .sg-hidden-input {
   display: none;
 }
+
+/* Accessibility: visible keyboard focus (shown only for keyboard
+   navigation, not mouse clicks). */
+:focus-visible {
+  outline: 2px solid #4da3ff;
+  outline-offset: 1px;
+}
+
+/* Accessibility: honor prefers-reduced-motion for CSS transitions.
+   Camera-move animations are handled in CameraAnim.delay. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

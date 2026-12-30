@@ -112,6 +112,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   GuiFiles zip-save fix (bare `onerror` global replaced with a real error
   handler; that file tightened to error-level ESLint) brings it to
   714 tests.
+  Accessibility: `prefers-reduced-motion` honored by camera animations
+  (instant jump via CameraAnim.delay) and CSS transitions, plus a visible
+  `:focus-visible` outline; brings it to 717 tests.
 
 ### Added
 

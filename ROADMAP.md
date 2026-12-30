@@ -59,7 +59,10 @@
 ### UX и доступность
 
 - [ ] Подсказки горячих клавиш в UI (сейчас шорткаты видны только в тултипах).
-- [ ] `prefers-reduced-motion` для turntable, видимый фокус, дальнейший a11y.
+- [x] `prefers-reduced-motion`: анимированные движения камеры мгновенно
+      переходят в конечное состояние (`CameraAnim.delay`), CSS-транзишны
+      отключены медиа-запросом в `app/css/yagui.css`; там же видимый
+      `:focus-visible` контур для клавиатурной навигации.
 - [ ] Проверка жестов на реальном тач-устройстве (Pointer Events recognizer).
 
 ### Безопасность и хостинг
@@ -76,7 +79,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 714 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 717 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
