@@ -55,7 +55,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   divergences, binary-skip offset poisoning, malformed-header
   throws) brings it to 421 tests; Primitives characterization
   (generator counts/sets/faces, cube UV zero-tail, singular-cap
-  degeneracies) brings it to 447 tests.
+  degeneracies) brings it to 447 tests; Mesh core characterization
+  (init pipeline, counts, transform/bounds, render-config rules,
+  copy/optimize) brings it to 487 tests.
 
 ### Added
 

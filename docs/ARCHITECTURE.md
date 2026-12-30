@@ -51,7 +51,7 @@ UV; см. `ShaderLib`.
 
 ## Модель меша (ядро)
 
-`src/mesh/Mesh.js` — **фасад** (1019 строк после декомпозиции):
+`src/mesh/Mesh.js` — **фасад** (787 строк после декомпозиции):
 публичный API меша, делегирующий в данные и подсистемы. Данные лежат
 в трёх контейнерах:
 
@@ -103,11 +103,20 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   UV-швов с оригиналами (геометрия целиком или только цвета/материалы).
 - `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов:
   дубликаты швов, ремаппинг facesTexCoord, починка битых UV-индексов.
+- `src/mesh/MeshInit.js` — init-пайплайн: цвета/материалы по умолчанию,
+  аллокация массивов (UV-ветка с расширением до nbTexCoords),
+  триангуляция для рендера (`initRenderTriangles`/`facesToTriangles`).
+- `src/mesh/MeshTransform.js` — центр/радиус из loose AABB, world bound,
+  предвычисление MV/MVP/N/EN/depth, `normalizeSize`, symmetry origin.
+- `src/mesh/MeshRender.js` — правила shader-типа (UV-fallback без UV),
+  `getCount`/`getRenderNbVertices`, обновление GL-буферов, `release`, рендер.
+- `src/mesh/MeshCopy.js` — `copyData`/`copyTransformData`/`copyRenderConfig`
+  и optimize-обёртки над VertexCacheOptimize.
 
 Все поименованные кластеры вынесены; `Mesh.js` — преимущественно фасад
-(аксессоры, init/allocate, render-конфиг, GL-буферы), дальнейшая
-декомпозиция даёт убывающую отдачу. Следующие кандидаты — вне Mesh
-(Gizmo, динамическая Subdivision; см. watchlist). Правило декомпозиции:
+(конструктор, статики, plain-аксессоры полей и тонкие делегации);
+дальнейшая декомпозиция Mesh даёт убывающую отдачу. Следующие кандидаты —
+вне Mesh (см. watchlist). Правило декомпозиции:
 **сначала характеристические тесты на публичный API, потом дословный
 перенос, делегирующие методы, проверка в браузере.** Грабли переноса:
 мигрируют не только `this.`-доступы, но и голый `this` как аргумент

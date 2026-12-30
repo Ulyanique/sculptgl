@@ -1,15 +1,14 @@
-import { vec3, mat3, mat4 } from 'gl-matrix';
-import Enums from 'misc/Enums';
-import Utils from 'misc/Utils';
-import Shader from 'render/ShaderLib';
 import RenderData from 'mesh/RenderData';
 import MeshNeighborhood from 'mesh/MeshNeighborhood';
-import VertexCacheOptimize from 'mesh/VertexCacheOptimize';
 import MeshOctree from 'mesh/MeshOctree';
 import MeshDrawArrays from 'mesh/MeshDrawArrays';
 import MeshWireframe from 'mesh/MeshWireframe';
 import MeshDuplicates from 'mesh/MeshDuplicates';
 import MeshTexCoords from 'mesh/MeshTexCoords';
+import MeshInit from 'mesh/MeshInit';
+import MeshTransform from 'mesh/MeshTransform';
+import MeshRender from 'mesh/MeshRender';
+import MeshCopy from 'mesh/MeshCopy';
 
 /*
 Basic usage:
@@ -26,8 +25,13 @@ mesh.init(); // compute octree/topo/UV, etc...
 mesh.initRender(); // only if gl has been provided
 */
 
-var DEF_ROUGHNESS = 0.18; // 0.18;
-var DEF_METALNESS = 0.08; // 0.08;
+
+// Decomposition: algorithm clusters live in dedicated modules
+// (MeshInit, MeshTransform, MeshRender, MeshCopy, plus the
+// earlier Neighborhood/Octree/DrawArrays/Wireframe/Duplicates/
+// TexCoords slices); this facade owns the constructor, statics,
+// plain field accessors, and delegations that dispatch through
+// the instance so subclass overrides keep working.
 
 class Mesh {
 
@@ -325,19 +329,15 @@ class Mesh {
   }
 
   getScale2() {
-    var m = this._transformData._matrix;
-    return m[0] * m[0] + m[4] * m[4] + m[8] * m[8];
+    return MeshTransform.getScale2(this);
   }
 
   getScale() {
-    return Math.sqrt(this.getScale2());
+    return MeshTransform.getScale(this);
   }
 
   getSymmetryOrigin() {
-    var orig = vec3.create();
-    var tdata = this._transformData;
-    var offset = tdata._symmetryOffset * this.computeLocalRadius();
-    return vec3.scaleAndAdd(orig, tdata._center, tdata._symmetryNormal, offset);
+    return MeshTransform.getSymmetryOrigin(this);
   }
 
   getSymmetryOffset() {
@@ -373,101 +373,24 @@ class Mesh {
   }
 
   init() {
-    this.initColorsAndMaterials();
-    this.allocateArrays();
-    this.initTopology();
-    this.updateGeometry();
-    if (this._renderData)
-      this.updateDuplicateColorsAndMaterials();
-    this.updateCenter();
+    return MeshInit.init(this);
   }
 
   initTopology() {
-    this.initFaceRings();
-    this.optimize();
-    this.initEdges();
-    this.initVertexRings();
-    this.initRenderTriangles();
+    return MeshInit.initTopology(this);
   }
 
   updateGeometry(iFaces, iVerts) {
-    this.updateFacesAabbAndNormal(iFaces);
-    this.updateVerticesNormal(iVerts);
-    this.updateOctree(iFaces);
-    if (this._renderData) {
-      this.updateDuplicateGeometry(iVerts);
-      this.updateDrawArrays(iFaces);
-    }
+    return MeshInit.updateGeometry(this, iFaces, iVerts);
   }
 
   allocateArrays() {
-    var nbVertices = this.getNbVertices();
-
-    if (this.hasUV()) {
-      var nbTexCoords = this._meshData._texCoordsST.length / 2;
-
-      var tmp = new Float32Array(nbTexCoords * 3);
-      tmp.set(this._meshData._verticesXYZ);
-      this._meshData._verticesXYZ = tmp;
-
-      this._meshData._normalsXYZ = new Float32Array(nbTexCoords * 3);
-
-      tmp = new Float32Array(nbTexCoords * 3);
-      if (this._meshData._colorsRGB) tmp.set(this._meshData._colorsRGB);
-      this._meshData._colorsRGB = tmp;
-
-      tmp = new Float32Array(nbTexCoords * 3);
-      if (this._meshData._materialsPBR) tmp.set(this._meshData._materialsPBR);
-      this._meshData._materialsPBR = tmp;
-
-    } else {
-      this._meshData._normalsXYZ = this._meshData._normalsXYZ || new Float32Array(nbVertices * 3);
-      this._meshData._colorsRGB = this._meshData._colorsRGB || new Float32Array(nbVertices * 3);
-      this._meshData._materialsPBR = this._meshData._materialsPBR || new Float32Array(nbVertices * 3);
-    }
-
-    this._meshData._vertOnEdge = new Uint8Array(nbVertices);
-    this._meshData._vrvStartCount = new Uint32Array(nbVertices * 2);
-    this._meshData._vrfStartCount = new Uint32Array(nbVertices * 2);
-    this._meshData._vertTagFlags = new Int32Array(nbVertices);
-    this._meshData._vertSculptFlags = new Int32Array(nbVertices);
-    this._meshData._vertStateFlags = new Int32Array(nbVertices);
-    this._meshData._vertProxy = new Float32Array(nbVertices * 3);
-
-    var nbFaces = this.getNbFaces();
-    this._meshData._faceEdges = new Uint32Array(nbFaces * 4);
-    this._meshData._facesToTriangles = new Uint32Array(nbFaces);
-    this._meshData._faceBoxes = new Float32Array(nbFaces * 6);
-    this._meshData._faceNormalsXYZ = new Float32Array(nbFaces * 3);
-    this._meshData._faceCentersXYZ = new Float32Array(nbFaces * 3);
-    this._meshData._facesTagFlags = new Int32Array(nbFaces);
-
-    this._meshData._facePosInLeaf = new Uint32Array(nbFaces);
-    var faceLeaf = this._meshData._faceLeaf;
-    faceLeaf.length = nbFaces;
-    for (var i = 0; i < nbFaces; ++i)
-      faceLeaf[i] = null;
+    return MeshInit.allocateArrays(this);
   }
 
   /** Init color and material array */
   initColorsAndMaterials() {
-    var nbVertices = this.getNbVertices();
-    var i = 0;
-    var len = nbVertices * 3;
-    if (!this._meshData._colorsRGB || this._meshData._colorsRGB.length !== len) {
-      var cAr = this._meshData._colorsRGB = new Float32Array(len);
-      for (i = 0; i < len; ++i)
-        cAr[i] = 1.0;
-    }
-    if (!this._meshData._materialsPBR || this._meshData._materialsPBR.length !== len) {
-      var mAr = this._meshData._materialsPBR = new Float32Array(len);
-      for (i = 0; i < nbVertices; ++i) {
-        var j = i * 3;
-        mAr[j] = DEF_ROUGHNESS;
-        mAr[j + 1] = DEF_METALNESS;
-        mAr[j + 2] = 1.0;
-      }
-    }
+    return MeshInit.initColorsAndMaterials(this);
   }
 
   /** Computes faces ring around vertices */
@@ -504,38 +427,12 @@ class Mesh {
   }
 
   initRenderTriangles() {
-    if (this.hasUV())
-      this._meshData._UVtrianglesABC = this.computeTrianglesFromFaces(this.getFacesTexCoord());
-    this._meshData._trianglesABC = this.computeTrianglesFromFaces(this.getFaces());
+    return MeshInit.initRenderTriangles(this);
   }
 
   /** Computes triangles from faces */
   computeTrianglesFromFaces(faces) {
-    var nbFaces = this.getNbFaces();
-    var facesToTris = this.getFacesToTriangles();
-    var iAr = new Uint32Array(Utils.getMemory(4 * nbFaces * 6), 0, nbFaces * 6);
-    var acc = 0;
-    for (var i = 0; i < nbFaces; ++i) {
-      facesToTris[i] = acc;
-      var iFace = i * 4;
-      var iv1 = faces[iFace];
-      var iv2 = faces[iFace + 1];
-      var iv3 = faces[iFace + 2];
-      var iv4 = faces[iFace + 3];
-      var iTri = acc * 3;
-      iAr[iTri] = iv1;
-      iAr[iTri + 1] = iv2;
-      iAr[iTri + 2] = iv3;
-      ++acc;
-      if (iv4 !== Utils.TRI_INDEX) {
-        iTri = acc * 3;
-        iAr[iTri] = iv1;
-        iAr[iTri + 1] = iv3;
-        iAr[iTri + 2] = iv4;
-        ++acc;
-      }
-    }
-    return new Uint32Array(iAr.subarray(0, acc * 3));
+    return MeshInit.computeTrianglesFromFaces(this, faces);
   }
 
   initEdges() {
@@ -573,65 +470,25 @@ class Mesh {
     MeshDrawArrays.updateDrawArraysTexCoord(this, iFaces);
   }
 
-  /////////////////
-  // TRANSFORM DATA
-  /////////////////
   updateCenter() {
-    var box = this.getLocalBound();
-    vec3.set(this._transformData._center, (box[0] + box[3]) * 0.5, (box[1] + box[4]) * 0.5, (box[2] + box[5]) * 0.5);
+    return MeshTransform.updateCenter(this);
   }
 
   /** Pre compute mv and mvp matrices as well as the depth center */
   updateMatrices(camera) {
-    mat3.normalFromMat4(this._transformData._lastComputedEN, this._transformData._editMatrix);
-    mat4.mul(this._transformData._lastComputedMV, camera.getView(), this._transformData._matrix);
-    mat3.normalFromMat4(this._transformData._lastComputedN, this._transformData._lastComputedMV);
-    mat4.mul(this._transformData._lastComputedMVP, camera.getProjection(), this._transformData._lastComputedMV);
-    var cen = this._transformData._center;
-    var m = this._transformData._lastComputedMVP;
-    this._transformData._lastComputedDepth = m[2] * cen[0] + m[6] * cen[1] + m[10] * cen[2] + m[14];
+    return MeshTransform.updateMatrices(this, camera);
   }
 
   computeLocalRadius() {
-    var box = this.getLocalBound();
-    return 0.5 * vec3.dist([box[0], box[1], box[2]], [box[3], box[4], box[5]]);
+    return MeshTransform.computeLocalRadius(this);
   }
 
   normalizeSize() {
-    var scale = Utils.SCALE / (2.0 * this.computeLocalRadius());
-    mat4.scale(this._transformData._matrix, this._transformData._matrix, [scale, scale, scale]);
+    return MeshTransform.normalizeSize(this);
   }
 
   computeWorldBound() {
-    var worldb = this._meshData._worldBound;
-    var localb = this.getLocalBound();
-    var mat = this.getMatrix();
-
-    // trans
-    worldb[0] = worldb[3] = mat[12];
-    worldb[1] = worldb[4] = mat[13];
-    worldb[2] = worldb[5] = mat[14];
-
-    // rotate per component
-    for (var i = 0; i < 3; ++i) {
-      var i4 = i * 4;
-      var mini = localb[i];
-      var maxi = localb[i + 3];
-      for (var j = 0; j < 3; ++j) {
-        var cm = mat[i4 + j];
-        var a = cm * maxi;
-        var b = cm * mini;
-        if (a < b) {
-          worldb[j] += a;
-          worldb[j + 3] += b;
-        } else {
-          worldb[j] += b;
-          worldb[j + 3] += a;
-        }
-      }
-    }
-
-    return worldb;
+    return MeshTransform.computeWorldBound(this);
   }
 
   /////////
@@ -733,14 +590,11 @@ class Mesh {
   }
 
   getGL() {
-    return this._renderData._gl;
+    return MeshRender.getGL(this);
   }
 
   getCount() {
-    var gl = this.getGL();
-    if (this.getMode() === gl.TRIANGLES) return this.getNbTriangles() * 3;
-    if (this.getMode() === gl.LINES) return this.getNbVertices();
-    return 0;
+    return MeshRender.getCount(this);
   }
 
   getVertexBuffer() {
@@ -816,199 +670,113 @@ class Mesh {
   }
 
   isUsingDrawArrays() {
-    return this._renderData._useDrawArrays || RenderData.ONLY_DRAW_ARRAYS;
+    return MeshRender.isUsingDrawArrays(this);
   }
 
   isUsingTexCoords() {
-    var shaderType = this._renderData._shaderType;
-    return shaderType === Enums.Shader.UV || shaderType === Enums.Shader.PAINTUV;
+    return MeshRender.isUsingTexCoords(this);
   }
 
   isTransparent() {
-    return this._renderData._alpha < 0.99;
+    return MeshRender.isTransparent(this);
   }
 
   getShaderType() {
-    return this._renderData._shaderType;
+    return MeshRender.getShaderType(this);
   }
 
   setShaderType(shaderName) {
-    var hasUV = this.hasUV();
-    if (shaderName === Enums.Shader.UV && !hasUV) {
-      if (this._renderData._shaderType !== Enums.Shader.UV)
-        return;
-      shaderName = Enums.Shader.MATCAP;
-    }
-
-    this._renderData._shaderType = shaderName;
-    if (hasUV) {
-      this.updateDuplicateGeometry();
-      this.updateDrawArrays();
-    }
-    this.updateBuffers();
+    return MeshRender.setShaderType(this, shaderName);
   }
 
   initRender() {
-    this.setShaderType(this._renderData._shaderType);
-    this.setShowWireframe(this.getShowWireframe());
+    return MeshRender.initRender(this);
   }
 
-  /////////
-  // RENDER
-  /////////
   render(main) {
-    if (!this.isVisible()) return;
-    Shader[this.getShaderType()].getOrCreate(this.getGL()).draw(this, main);
+    return MeshRender.render(this, main);
   }
 
   renderWireframe(main) {
-    if (!this.isVisible()) return;
-    Shader[Enums.Shader.WIREFRAME].getOrCreate(this.getGL()).draw(this, main);
+    return MeshRender.renderWireframe(this, main);
   }
 
   renderFlatColor(main) {
-    if (!this.isVisible()) return;
-    Shader[Enums.Shader.FLAT].getOrCreate(this.getGL()).draw(this, main);
+    return MeshRender.renderFlatColor(this, main);
   }
 
-  /////////////////
-  // UPDATE BUFFERS
-  /////////////////
   getRenderNbVertices() {
-    if (this.isUsingDrawArrays()) return this.getCount();
-    return this.isUsingTexCoords() ? this.getNbTexCoords() : this.getNbVertices();
+    return MeshRender.getRenderNbVertices(this);
   }
 
   updateVertexBuffer() {
-    var vertices = this.isUsingDrawArrays() ? this.getVerticesDrawArrays() : this.getVertices();
-    this.getVertexBuffer().update(vertices, this.getRenderNbVertices() * 3);
+    return MeshRender.updateVertexBuffer(this);
   }
 
   updateNormalBuffer() {
-    var normals = this.isUsingDrawArrays() ? this.getNormalsDrawArrays() : this.getNormals();
-    this.getNormalBuffer().update(normals, this.getRenderNbVertices() * 3);
+    return MeshRender.updateNormalBuffer(this);
   }
 
   updateColorBuffer() {
-    var colors = this.isUsingDrawArrays() ? this.getColorsDrawArrays() : this.getColors();
-    this.getColorBuffer().update(colors, this.getRenderNbVertices() * 3);
+    return MeshRender.updateColorBuffer(this);
   }
 
   updateMaterialBuffer() {
-    var materials = this.isUsingDrawArrays() ? this.getMaterialsDrawArrays() : this.getMaterials();
-    this.getMaterialBuffer().update(materials, this.getRenderNbVertices() * 3);
+    return MeshRender.updateMaterialBuffer(this);
   }
 
   updateTexCoordBuffer() {
-    if (this.isUsingTexCoords()) {
-      var texCoords = this.isUsingDrawArrays() ? this.getTexCoordsDrawArrays() : this.getTexCoords();
-      this.getTexCoordBuffer().update(texCoords, this.getRenderNbVertices() * 2);
-    }
+    return MeshRender.updateTexCoordBuffer(this);
   }
 
   updateIndexBuffer() {
-    if (!this.isUsingDrawArrays()) {
-      var triangles = this.isUsingTexCoords() ? this.getTrianglesTexCoord() : this.getTriangles();
-      this.getIndexBuffer().update(triangles, this.getNbTriangles() * 3);
-    }
+    return MeshRender.updateIndexBuffer(this);
   }
 
   updateWireframeBuffer() {
-    if (this.getShowWireframe())
-      this.getWireframeBuffer().update(this.getWireframe(), this.getNbEdges() * 2);
+    return MeshRender.updateWireframeBuffer(this);
   }
 
   updateGeometryBuffers() {
-    this.updateVertexBuffer();
-    this.updateNormalBuffer();
+    return MeshRender.updateGeometryBuffers(this);
   }
 
   updateBuffers() {
-    this.updateGeometryBuffers();
-    this.updateColorBuffer();
-    this.updateMaterialBuffer();
-    this.updateTexCoordBuffer();
-    this.updateIndexBuffer();
-    this.updateWireframeBuffer();
+    return MeshRender.updateBuffers(this);
   }
 
   release() {
-    if (this.getTexture0())
-      this.getGL().deleteTexture(this.getTexture0());
-    this.getVertexBuffer().release();
-    this.getNormalBuffer().release();
-    this.getColorBuffer().release();
-    this.getMaterialBuffer().release();
-    this.getIndexBuffer().release();
-    this.getWireframeBuffer().release();
+    return MeshRender.release(this);
   }
 
   copyRenderConfig(mesh) {
-    this.setFlatShading(mesh.getFlatShading());
-    this.setShowWireframe(mesh.getShowWireframe());
-    this.setShaderType(mesh.getShaderType());
-    this.setMatcap(mesh.getMatcap());
-    this.setTexture0(mesh.getTexture0());
-    this.setCurvature(mesh.getCurvature());
-    this.setOpacity(mesh.getOpacity());
+    return MeshCopy.copyRenderConfig(this, mesh);
   }
 
   copyTransformData(mesh) {
-    vec3.copy(this.getCenter(), mesh.getCenter());
-    mat4.copy(this.getMatrix(), mesh.getMatrix());
-    mat4.copy(this.getEditMatrix(), mesh.getEditMatrix());
-    vec3.copy(this.getSymmetryNormal(), mesh.getSymmetryNormal());
+    return MeshCopy.copyTransformData(this, mesh);
   }
 
   copyData(mesh) {
-    this.setVertices(mesh.getVertices().slice());
-    this.setFaces(mesh.getFaces().slice());
-
-    this.setColors(mesh.getColors().slice());
-    this.setMaterials(mesh.getMaterials().slice());
-    if (mesh.hasUV()) {
-      this.initTexCoordsDataFromOBJData(mesh.getTexCoords(), mesh.getFacesTexCoord());
-    }
-
-    this.init();
-    this.initRender();
-
-    this.copyTransformData(mesh);
-    this.copyRenderConfig(mesh);
+    return MeshCopy.copyData(this, mesh);
   }
 
   optimize() {
-    if (this.getNbFaces() === 0 || !Mesh.OPTIMIZE)
-      return;
-
-    // lower is better :
-    // ACTVR : ~1 is optimal (soup or not)
-    // ACMR : ~0.5 optimal ratio, 3 for triangle soup
-    // var data = this.computeCacheScore();
-
-    this.optimizePostTransform();
-    this.optimizePreTransform();
-    this.initFaceRings();
-
-    // console.log('\nbefore ACMR ' + data.ACMR);
-    // console.log('before ACTVR ' + data.ACTVR);
-    // data = this.computeCacheScore();
-    // console.log('after ACMR ' + data.ACMR);
-    // console.log('after ACTVR ' + data.ACTVR);
+    return MeshCopy.optimize(this);
   }
 
   computeCacheScore() {
-    return VertexCacheOptimize.computeCacheScore(this);
+    return MeshCopy.computeCacheScore(this);
   }
 
 
   optimizePostTransform() {
-    return VertexCacheOptimize.optimizePostTransform(this);
+    return MeshCopy.optimizePostTransform(this);
   }
 
 
   optimizePreTransform() {
-    return VertexCacheOptimize.optimizePreTransform(this);
+    return MeshCopy.optimizePreTransform(this);
   }
 }
 

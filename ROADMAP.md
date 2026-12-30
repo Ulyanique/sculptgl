@@ -37,7 +37,9 @@
       (кольца/нормали), `VertexCacheOptimize` (Tipsy) и `MeshOctree`
       (октаэдр), `MeshDrawArrays` (DA-буферы), `MeshWireframe`
       (рёбра/wireframe), `MeshDuplicates` (UV-дубликаты) и
-      `MeshTexCoords` (UV-импорт), 2347→1019 строк. Mesh — преимущественно
+      `MeshTexCoords` (UV-импорт), `MeshInit` (init/allocate),
+      `MeshTransform` (bounds/матрицы), `MeshRender` (шейдер-правила/буферы)
+      и `MeshCopy` (copyData/optimize), 2347→787 строк. Mesh — преимущественно
       фасад; Decimation, Subdivision, Picking и Gizmo уже разложены
       (см. «Готово»).
 - [ ] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
@@ -62,7 +64,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 447 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 487 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -145,7 +147,8 @@
       Delete 151 + Data 18) под характеризационными тестами
       (`test/decimation.test.mjs`).
 - [x] Декомпозиция Mesh.js: `MeshNeighborhood`, `VertexCacheOptimize`,
-      `MeshOctree`, `MeshDrawArrays`, `MeshWireframe`, `MeshDuplicates`
-      и `MeshTexCoords` выделены под характеристическими тестами
-      (2347 → 1019 строк, Mesh стал фасадом).
+      `MeshOctree`, `MeshDrawArrays`, `MeshWireframe`, `MeshDuplicates`,
+      `MeshTexCoords`, `MeshInit`, `MeshTransform`, `MeshRender` и
+      `MeshCopy` выделены под характеристическими тестами
+      (2347 → 787 строк; фасад — конструктор, статики и акцессоры).
 - [x] Полная документация: `docs/ARCHITECTURE.md` + `CONTRIBUTING.md`.
