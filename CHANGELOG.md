@@ -60,6 +60,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   copy/optimize) brings it to 487 tests; MeshNeighborhood
   characterization (ring orders, expansion order, quad-normal
   formula, array-ring branch) brings it to 505 tests.
+  MeshDynamic characterization (quad→triangle conversion, JS-array
+  rings, on-edge quirks, wireframe allocation, resize hysteresis)
+  brings it to 525 tests.
 
 ### Added
 

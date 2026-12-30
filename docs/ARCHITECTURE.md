@@ -61,7 +61,9 @@ UV; см. `ShaderLib`.
 - `TransformData.js` — матрицы (MV/MVP/N), центр, симметрия.
 
 Наследники: `meshStatic/MeshStatic.js` (обычный меш),
-`dynamic/MeshDynamic.js` (динамическая топология; адаптивная
+`dynamic/MeshDynamic.js` (фасад; инициализация/кольца — `MeshDynamicInit.js`,
+wireframe/синхронизация треугольников — `MeshDynamicTopology.js`,
+переаллокация буферов — `MeshDynamicResize.js`; адаптивная
 децимация разложена на `Decimation.js` (драйвер) + `DecimationCollapse.js`
 (коллапс/флип рёбер) + `DecimationDelete.js` (компакция) +
 `DecimationData.js` (синглтон DecData); сабдивизия разложена аналогично:
