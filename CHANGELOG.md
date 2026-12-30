@@ -41,7 +41,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   dispatch, resize/WebGL wiring) brings it to 251 tests; Remesh
   characterization (`test/remesh.test.mjs`: mergeArrays offsets and
   TRI_INDEX handling, both remesh modes, alignment, smoothing)
-  brings it to 266 tests.
+  brings it to 266 tests; SculptBase characterization
+  (`test/sculptbase.test.mjs`: stroke lifecycle/throttling, picking
+  dispatch order, laplacian smoothing rules, dynamic-topology
+  routing, mask filters) brings it to 312 tests.
 
 ### Added
 
@@ -134,6 +137,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The test loader now resolves the full Scene/Gui module graph under
   Node (yagui/sketchfab/zip/file-saver stubs); modules receive the
   app instance explicitly and dispatch back through the facade.
+- `SculptBase.js` decomposed (445 → 174-line facade class plus
+  `SculptBaseFlow.js`, `SculptBaseMath.js`, `SculptBaseDynTopo.js`);
+  covered by new characterization tests (`test/sculptbase.test.mjs`).
+  All sibling calls dispatch through the tool instance, so subclass
+  `stroke()` overrides and `super.*` calls (e.g. Paint) behave as before.
 - `Remesh.js` decomposed (481 → 78-line namespace facade/driver plus
   `RemeshVoxels.js`, `RemeshMerge.js`, `RemeshPrepare.js`); covered by
   new characterization tests (`test/remesh.test.mjs`). The mutable

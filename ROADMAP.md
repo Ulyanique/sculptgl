@@ -62,7 +62,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 266 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 312 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -72,6 +72,12 @@
       окружения — только при выборе PBR (старт: ~470 КБ вместо ~700 КБ).
 - [x] `tools/envmap.exe` заменён кросс-платформенным `tools/gen-envmap.mjs`.
 - [x] Устойчивость парсеров OBJ/STL/PLY к битым файлам (тесты на malformed-входы).
+- [x] Декомпозиция SculptBase.js (445 → фасад 174 + SculptBaseMath 166 +
+      SculptBaseFlow 136 + SculptBaseDynTopo 82) под тестами
+      (`test/sculptbase.test.mjs`, 46 тестов): жизненный цикл штриха
+      и троттлинг, порядок диспетча makeStroke (dyn-topo раньше
+      симметрии), правила лапласиана на рёбрах, маршрутизация
+      динамической топологии, mask-фильтры.
 - [x] Декомпозиция Remesh.js (481 → фасад 78 + RemeshVoxels 248 +
       RemeshMerge 125 + RemeshPrepare 79) под тестами
       (`test/remesh.test.mjs`): mergeArrays со смещениями и TRI_INDEX,

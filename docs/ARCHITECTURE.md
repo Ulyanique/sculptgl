@@ -225,7 +225,10 @@ ReversionTopology 239 + ReversionData 174 + ReversionTagging 171.
 SculptGL (461) — фасад 253 + SculptGLDevice 154 + SculptGLTouch 132 +
 SculptGLFiles 48 (диспетчеризация через фасад сохранена: модули
 принимают инстанс явно и вызывают сиблинги только через него).
-Remesh (481) — фасад-драйвер 78 + RemeshVoxels 248 + RemeshMerge 125 +
+SculptBase (445) — фасад 174 + SculptBaseMath 166 + SculptBaseFlow 136 +
+SculptBaseDynTopo 82 (все вызовы, включая полиморфный stroke(),
+диспетчеризуются через инстанс инструмента). Remesh (481) —
+фасад-драйвер 78 + RemeshVoxels 248 + RemeshMerge 125 +
 RemeshPrepare 79 (неймспейс-объект со статиками сохранён: GUI пишет
 в RESOLUTION/BLOCK/SMOOTHING напрямую). Scene (653) — фасад 307 +
 SceneMeshes 228 + SceneRender 163 +
