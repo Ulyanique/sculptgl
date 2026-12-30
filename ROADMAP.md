@@ -65,7 +65,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 673 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 701 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -159,6 +159,9 @@
 - [x] Декомпозиция GuiSculpting.js (301 → фасад 114 + `GuiSculptingBuild` 38 +
       `GuiSculptingTool` 58 + `GuiSculptingAlpha` 45 + `GuiSculptingKeys` 126 +
       `GuiSculptingModal` 55) под тестами (`test/guisculpting.test.mjs`).
+- [x] Декомпозиция GuiTopology.js (298 → фасад 104 + `GuiTopologyBuild` 50 +
+      `GuiTopologyRemesh` 60 + `GuiTopologyDynamic` 53 + `GuiTopologyMultires` 152)
+      под тестами (`test/guitopology.test.mjs`).
 - [x] Декомпозиция MeshOctree.js (208 → фасад-реэкспорт +
       `MeshOctreeBuild` 88 + `MeshOctreeUpdate` 115 + `MeshOctreeQuery` 20)
       под тестами (`test/meshoctree.test.mjs`).

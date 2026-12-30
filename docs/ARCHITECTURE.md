@@ -128,6 +128,11 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   `GuiSculptingAlpha.js` — импорт альфа-текстур, `GuiSculptingKeys.js` —
   модификаторы Shift/Ctrl/Alt и диспетчер клавиш, `GuiSculptingModal.js` —
   модальные радиус/интенсивность кисти (мышь).
+- `src/gui/GuiTopology.js` — фасад панели Topology (класс
+  GuiMultiresolution): `GuiTopologyBuild.js` — построение меню,
+  `GuiTopologyRemesh.js` — ремеш (воксель/манфолд) и клавиша R,
+  `GuiTopologyDynamic.js` — конверсии static<->dynamic,
+  `GuiTopologyMultires.js` — операции над уровнями разрешения.
 - `src/mesh/MeshInit.js` — init-пайплайн: цвета/материалы по умолчанию,
   аллокация массивов (UV-ветка с расширением до nbTexCoords),
   триангуляция для рендера (`initRenderTriangles`/`facesToTriangles`).

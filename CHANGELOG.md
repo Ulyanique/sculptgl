@@ -94,6 +94,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   modifier overrides with restore-on-release, modal radius/intensity
   gestures, picker/negative/delete keys, alpha import) brings it to
   673 tests.
+  GuiTopology characterization (multires level ops + alerts, resolution
+  slider enable matrix, static<->dynamic conversion, remesh dispatch
+  with stubbed remesher, R-key) brings it to 701 tests.
 
 ### Added
 
