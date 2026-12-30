@@ -36,7 +36,7 @@ Scripts
 | `npm run build`      | One-shot development build into `app/`                              |
 | `npm run release`    | Production build (minified, Babel) — output is `app/`               |
 | `npm run smoke`      | Smoke-check the built `app/` (run a build first)                    |
-| `npm run test:unit`  | Unit tests (`node --test`, 487 tests): geometry, mesh topology, marching cubes, file formats, gestures, picking, i18n parity, envmap tool |
+| `npm run test:unit`  | Unit tests (`node --test`, 505 tests): geometry, mesh topology, marching cubes, file formats, gestures, picking, i18n parity, envmap tool |
 | `npm test`           | Smoke check + unit tests                                            |
 | `npm run lint`       | ESLint (flat config; strict for `tools/`+`test/`, warn-only for legacy `src/`) |
 | `npm run test:e2e`   | Playwright browser test (one-time `npx playwright install chromium`) |

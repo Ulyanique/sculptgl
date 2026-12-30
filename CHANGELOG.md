@@ -57,7 +57,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (generator counts/sets/faces, cube UV zero-tail, singular-cap
   degeneracies) brings it to 447 tests; Mesh core characterization
   (init pipeline, counts, transform/bounds, render-config rules,
-  copy/optimize) brings it to 487 tests.
+  copy/optimize) brings it to 487 tests; MeshNeighborhood
+  characterization (ring orders, expansion order, quad-normal
+  formula, array-ring branch) brings it to 505 tests.
 
 ### Added
 
@@ -108,7 +110,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `cheap-module-source-map` (external maps; CSP forbids `eval`).
 
 - `Mesh.js` decomposed (2347 → 1019 lines): neighborhood/ring topology moved
-  to `src/mesh/MeshNeighborhood.js`, vertex-cache optimization to
+  to `src/mesh/MeshRingsInit.js` et al., vertex-cache optimization to
   `src/mesh/VertexCacheOptimize.js`, octree maintenance to
   `src/mesh/MeshOctree.js`, draw-arrays buffers to
   `src/mesh/MeshDrawArrays.js`, edges/wireframe to

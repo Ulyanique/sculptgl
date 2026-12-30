@@ -86,9 +86,11 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 Выделено в отдельные модули (функции принимают `mesh`, методы Mesh
 делегируют; поведение байт-в-байт прежнее, покрыто тестами):
 
-- `src/mesh/MeshNeighborhood.js` — кольца граней/вершин, расширение
-  окрестностей (`expandsVertices/Faces`, `getVerticesFromFaces`,
-  `getFacesFromVertices`), нормали и AABB граней/вершин.
+- `src/mesh/MeshRingsInit.js` — кольца граней/вершин и on-edge флаги;
+  `src/mesh/MeshNeighborhoodQuery.js` — расширение окрестностей
+  (`expandsVertices/Faces`), `getVerticesFromFaces`,
+  `getFacesFromVertices` (typed- и array-представления колец);
+  `src/mesh/MeshNormals.js` — нормали вершин, AABB/центры граней.
 - `src/mesh/VertexCacheOptimize.js` — `computeCacheScore` (ACMR/ACTVR)
   и Tipsy post/pre-transform оптимизация.
 - `src/mesh/MeshOctree.js` — построение/инкрементальное обновление

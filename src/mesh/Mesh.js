@@ -1,5 +1,7 @@
 import RenderData from 'mesh/RenderData';
-import MeshNeighborhood from 'mesh/MeshNeighborhood';
+import MeshRingsInit from 'mesh/MeshRingsInit';
+import MeshNeighborhoodQuery from 'mesh/MeshNeighborhoodQuery';
+import MeshNormals from 'mesh/MeshNormals';
 import MeshOctree from 'mesh/MeshOctree';
 import MeshDrawArrays from 'mesh/MeshDrawArrays';
 import MeshWireframe from 'mesh/MeshWireframe';
@@ -395,35 +397,35 @@ class Mesh {
 
   /** Computes faces ring around vertices */
   initFaceRings() {
-    return MeshNeighborhood.initFaceRings(this);
+    return MeshRingsInit.initFaceRings(this);
   }
 
   updateVerticesNormal(iVerts) {
-    return MeshNeighborhood.updateVerticesNormal(this, iVerts);
+    return MeshNormals.updateVerticesNormal(this, iVerts);
   }
 
   initVertexRings() {
-    return MeshNeighborhood.initVertexRings(this);
+    return MeshRingsInit.initVertexRings(this);
   }
 
   expandsVertices(iVerts, nRing) {
-    return MeshNeighborhood.expandsVertices(this, iVerts, nRing);
+    return MeshNeighborhoodQuery.expandsVertices(this, iVerts, nRing);
   }
 
   getVerticesFromFaces(iFaces) {
-    return MeshNeighborhood.getVerticesFromFaces(this, iFaces);
+    return MeshNeighborhoodQuery.getVerticesFromFaces(this, iFaces);
   }
 
   updateFacesAabbAndNormal(iFaces) {
-    return MeshNeighborhood.updateFacesAabbAndNormal(this, iFaces);
+    return MeshNormals.updateFacesAabbAndNormal(this, iFaces);
   }
 
   expandsFaces(iFaces, nRing) {
-    return MeshNeighborhood.expandsFaces(this, iFaces, nRing);
+    return MeshNeighborhoodQuery.expandsFaces(this, iFaces, nRing);
   }
 
   getFacesFromVertices(iVerts) {
-    return MeshNeighborhood.getFacesFromVertices(this, iVerts);
+    return MeshNeighborhoodQuery.getFacesFromVertices(this, iVerts);
   }
 
   initRenderTriangles() {
