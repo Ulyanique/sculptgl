@@ -112,7 +112,8 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   indexed и draw-arrays — с кешем по длине).
 - `src/mesh/MeshDuplicates.js` — синхронизация дубликатов вершин
   UV-швов с оригиналами (геометрия целиком или только цвета/материалы).
-- `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов:
+- `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов
+  (детект дубликатов швов — `MeshTexCoordsDetect.js`):
   дубликаты швов, ремаппинг facesTexCoord, починка битых UV-индексов.
 - `src/mesh/MeshInit.js` — init-пайплайн: цвета/материалы по умолчанию,
   аллокация массивов (UV-ветка с расширением до nbTexCoords),

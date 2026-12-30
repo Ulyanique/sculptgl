@@ -83,6 +83,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   MeshOctree characterization (root AABB margins/thickness, leaf
   loose expansion, balance FLAG, fan leaf accounting) brings it to
   616 tests.
+  MeshTexCoords characterization (UV seam duplicate layout, in-place
+  integrity repair, length-mismatch early return) brings it to 623 tests.
 
 ### Added
 

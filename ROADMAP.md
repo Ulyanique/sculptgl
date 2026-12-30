@@ -65,7 +65,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 616 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 623 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -148,6 +148,8 @@
 - [x] Декомпозиция Decimation.js (502 → драйвер 170 + Collapse 207 +
       Delete 151 + Data 18) под характеризационными тестами
       (`test/decimation.test.mjs`).
+- [x] Декомпозиция MeshTexCoords.js (129 → фасад-оркестратор 89 +
+      `MeshTexCoordsDetect` 67) под тестами (`test/meshtexcoords.test.mjs`).
 - [x] Декомпозиция MeshOctree.js (208 → фасад-реэкспорт +
       `MeshOctreeBuild` 88 + `MeshOctreeUpdate` 115 + `MeshOctreeQuery` 20)
       под тестами (`test/meshoctree.test.mjs`).
