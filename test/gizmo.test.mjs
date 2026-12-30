@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mat4 } from 'gl-matrix';
 import Gizmo from '../src/editing/Gizmo.js';
+import GizmoData from '../src/editing/GizmoData.js';
 
 const noop = () => ({});
 const fakeGl = new Proxy({}, { get: (t, k) => (k in t ? t[k] : noop) });
@@ -295,5 +296,121 @@ describe('Gizmo scene registration and render dispatch', () => {
     gizmo.render();
     assert.deepEqual(drawn, ['_transX']);
     assert.equal(lineRenders, 1);
+  });
+});
+
+describe('Gizmo constructor state', () => {
+  it('initializes editing state fields', () => {
+    const { gizmo } = makeHarness();
+    assert.equal(gizmo._isEditing, false);
+    assert.equal(gizmo._selected, null);
+    assert.equal(gizmo._lastDistToEye, 0);
+    assert.deepEqual(gizmo._editLineOrigin, [0, 0, 0]);
+    assert.deepEqual(gizmo._editLineDirection, [0, 0, 0]);
+    assert.deepEqual(gizmo._editOffset, [0, 0, 0]);
+    assert.equal(gizmo._editLocal.length, 0);
+    assert.equal(gizmo._editLocalInv.length, 0);
+    assert.equal(gizmo._editScaleRot.length, 0);
+    assert.equal(gizmo._editScaleRotInv.length, 0);
+    assert.deepEqual([...gizmo._editTrans], [...mat4.create()]);
+    assert.deepEqual([...gizmo._editTransInv], [...mat4.create()]);
+    assert.ok(gizmo._lineHelper);
+    assert.equal(gizmo._lineHelper.getShaderType(), 1); // Enums.Shader.FLAT
+  });
+});
+
+describe('Gizmo facade argument quirks', () => {
+  it('_computeCenterGizmo ignores its argument (fresh zero vector each call)', () => {
+    const { gizmo } = makeHarness();
+    const arg = [9, 9, 9];
+    const ret = gizmo._computeCenterGizmo(arg);
+    assert.notEqual(ret, arg);
+    assert.deepEqual(arg, [9, 9, 9]);
+    // No selected meshes: average divides by zero -> NaNs.
+    assert.ok(ret.every(Number.isNaN));
+  });
+
+  it('_createCircle ignores custom radius/thickness arguments', () => {
+    const { gizmo } = makeHarness();
+    const extent = (rot) => {
+      let mx = 0;
+      for (const x of rot._drawGeo.getVertices()) mx = Math.max(mx, Math.abs(x));
+      return mx;
+    };
+    const custom = GizmoData.createGizmo(Gizmo.ROT_X, 0);
+    gizmo._createCircle(custom, Math.PI, [1, 0, 0], 999, 7);
+    const dflt = GizmoData.createGizmo(Gizmo.ROT_X, 0);
+    gizmo._createCircle(dflt, Math.PI, [1, 0, 0]);
+    assert.equal(extent(custom), extent(dflt));
+  });
+});
+
+describe('Gizmo mouse dispatch', () => {
+  const spyOn = (gizmo, names) => {
+    const calls = [];
+    for (const k of names) gizmo[k] = () => calls.push(k);
+    return calls;
+  };
+
+  it('onMouseDown saves matrices then starts the matching edit (ROT > TRANS > PLANE > SCALE)', () => {
+    const { gizmo } = makeHarness();
+    const calls = spyOn(gizmo, ['_saveEditMatrices', '_startRotateEdit',
+      '_startTranslateEdit', '_startPlaneEdit', '_startScaleEdit']);
+    const cases = [
+      [Gizmo.ROT_X, '_startRotateEdit'],
+      [Gizmo.TRANS_Y, '_startTranslateEdit'],
+      [Gizmo.PLANE_Z, '_startPlaneEdit'],
+      [Gizmo.SCALE_W, '_startScaleEdit'],
+      [Gizmo.TRANS_XYZ | Gizmo.ROT_XYZ, '_startRotateEdit'],
+      [Gizmo.TRANS_X | Gizmo.PLANE_X | Gizmo.SCALE_X, '_startTranslateEdit']
+    ];
+    for (const [type, expected] of cases) {
+      calls.length = 0;
+      gizmo._selected = { _type: type };
+      gizmo._isEditing = false;
+      assert.equal(gizmo.onMouseDown(), true);
+      assert.equal(gizmo._isEditing, true);
+      assert.deepEqual(calls, ['_saveEditMatrices', expected], `type ${type}`);
+    }
+  });
+
+  it('onMouseDown with a typeless selection still edits (save only)', () => {
+    const { gizmo } = makeHarness();
+    const calls = spyOn(gizmo, ['_saveEditMatrices', '_startRotateEdit',
+      '_startTranslateEdit', '_startPlaneEdit', '_startScaleEdit']);
+    gizmo._selected = { _type: 0 };
+    assert.equal(gizmo.onMouseDown(), true);
+    assert.equal(gizmo._isEditing, true);
+    assert.deepEqual(calls, ['_saveEditMatrices']);
+  });
+
+  it('onMouseOver while editing dispatches the matching update', () => {
+    const { gizmo } = makeHarness();
+    const calls = spyOn(gizmo, ['_updateRotateEdit', '_updateTranslateEdit',
+      '_updatePlaneEdit', '_updateScaleEdit']);
+    const cases = [
+      [Gizmo.SCALE_W, '_updateScaleEdit'],
+      [Gizmo.PLANE_Y, '_updatePlaneEdit'],
+      [Gizmo.TRANS_X, '_updateTranslateEdit'],
+      [Gizmo.TRANS_X | Gizmo.ROT_X, '_updateRotateEdit']
+    ];
+    for (const [type, expected] of cases) {
+      calls.length = 0;
+      gizmo._isEditing = true;
+      gizmo._selected = { _type: type };
+      assert.equal(gizmo.onMouseOver(), true);
+      assert.deepEqual(calls, [expected], `type ${type}`);
+    }
+    calls.length = 0;
+    gizmo._selected = { _type: 0 };
+    assert.equal(gizmo.onMouseOver(), true);
+    assert.deepEqual(calls, []);
+  });
+
+  it('onMouseUp clears the editing flag', () => {
+    const { gizmo } = makeHarness();
+    gizmo._isEditing = true;
+    gizmo.onMouseUp();
+    assert.equal(gizmo._isEditing, false);
   });
 });

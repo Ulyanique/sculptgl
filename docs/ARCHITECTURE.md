@@ -161,7 +161,7 @@ computeSurface` или `SurfaceNets`) → `MeshDynamic` (децимация/
 (мидпоинты рёбер/центроиды граней) + `SubdivisionTexCoords.js` (UV-пропагация);
 динамическая сабдивизия — `src/mesh/dynamic/Subdivision*.js`. Gizmo разложен:
 `src/editing/Gizmo.js` (фасад) + `GizmoData.js`/`GizmoBuild.js`/
-`GizmoFrames.js`/`GizmoEdit.js` — оверлей
+`GizmoFrames.js`/`GizmoEdit.js`/`GizmoInteraction.js` — оверлей
 трансформаций в пост-рендере.
 
 ## Файлы: импорт/экспорт
@@ -237,7 +237,8 @@ Decimation (502)
 Fill 108 + Data 21. Мультирезная Subdivision (588) — драйвер 39 +
 Even 184 + Odd 232 + TexCoords 167. Picking (524) — фасад 169 +
 PickingRay 195 + PickingSphere 122 + PickingAlphas 111 + Gizmo (775) —
-фасад 360 + GizmoEdit 297 + GizmoBuild 126 + GizmoFrames 93 + GizmoData 76.
+фасад 260 + GizmoInteraction 110 + GizmoEdit 297 + GizmoBuild 152 +
+GizmoFrames 93 + GizmoData 76.
 Camera (581) — фасад 329 + CameraMatrices 145 + CameraControl 140 +
 CameraAnim 127 + CameraData 47. Reversion (580) — драйвер 41 +
 ReversionTopology 239 + ReversionData 174 + ReversionTagging 171.

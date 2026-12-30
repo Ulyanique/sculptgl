@@ -4,21 +4,23 @@
 // delegating the algorithm clusters to dedicated modules, which
 // receive this instance explicitly:
 //
-//   GizmoData    colors, sizes, masks, editor factory
-//   GizmoBuild   geometry construction + pickable list
-//   GizmoFrames  per-frame placement (center, arcs, sizing) + draw
-//   GizmoEdit    edit sessions (drag -> edit matrices)
+//   GizmoData       colors, sizes, masks, editor factory
+//   GizmoBuild      geometry construction + pickable list
+//   GizmoFrames     per-frame placement (center, arcs, sizing) + draw
+//   GizmoEdit       edit sessions (drag -> edit matrices)
+//   GizmoInteraction scene registration, render dispatch, mouse events
 //
 // The mask getters below re-export GizmoData constants, so the
 // public API (Gizmo.TRANS_XYZ et al.) is unchanged.
 
-import { vec3, mat4 } from 'gl-matrix';
+import { mat4 } from 'gl-matrix';
 import Primitives from 'drawables/Primitives';
 import Enums from 'misc/Enums';
 import GizmoBuild from 'editing/GizmoBuild';
 import GizmoData from 'editing/GizmoData';
 import GizmoEdit from 'editing/GizmoEdit';
 import GizmoFrames from 'editing/GizmoFrames';
+import GizmoInteraction from 'editing/GizmoInteraction';
 
 class Gizmo {
   static get TRANS_X() {
@@ -101,29 +103,7 @@ class Gizmo {
     this._activatedType =
       Gizmo.TRANS_XYZ | Gizmo.ROT_XYZ | Gizmo.PLANE_XYZ | Gizmo.SCALE_XYZW | Gizmo.ROT_W;
 
-    // trans arrow 1 dim
-    this._transX = GizmoData.createGizmo(Gizmo.TRANS_X, 0);
-    this._transY = GizmoData.createGizmo(Gizmo.TRANS_Y, 1);
-    this._transZ = GizmoData.createGizmo(Gizmo.TRANS_Z, 2);
-
-    // trans plane 2 dim
-    this._planeX = GizmoData.createGizmo(Gizmo.PLANE_X, 0);
-    this._planeY = GizmoData.createGizmo(Gizmo.PLANE_Y, 1);
-    this._planeZ = GizmoData.createGizmo(Gizmo.PLANE_Z, 2);
-
-    // scale cube 1 dim
-    this._scaleX = GizmoData.createGizmo(Gizmo.SCALE_X, 0);
-    this._scaleY = GizmoData.createGizmo(Gizmo.SCALE_Y, 1);
-    this._scaleZ = GizmoData.createGizmo(Gizmo.SCALE_Z, 2);
-    // scale cube 3 dim
-    this._scaleW = GizmoData.createGizmo(Gizmo.SCALE_W);
-
-    // rot arc 1 dim
-    this._rotX = GizmoData.createGizmo(Gizmo.ROT_X, 0);
-    this._rotY = GizmoData.createGizmo(Gizmo.ROT_Y, 1);
-    this._rotZ = GizmoData.createGizmo(Gizmo.ROT_Z, 2);
-    // full arc display
-    this._rotW = GizmoData.createGizmo(Gizmo.ROT_W);
+    GizmoBuild.initEditors(this);
 
     // line helper
     this._lineHelper = Primitives.createLine2D(this._gl);
@@ -256,103 +236,23 @@ class Gizmo {
   }
 
   addGizmoToScene(scene) {
-    scene.push(this._transX._drawGeo);
-    scene.push(this._transY._drawGeo);
-    scene.push(this._transZ._drawGeo);
-
-    scene.push(this._planeX._drawGeo);
-    scene.push(this._planeY._drawGeo);
-    scene.push(this._planeZ._drawGeo);
-
-    scene.push(this._rotX._drawGeo);
-    scene.push(this._rotY._drawGeo);
-    scene.push(this._rotZ._drawGeo);
-    scene.push(this._rotW._drawGeo);
-
-    scene.push(this._scaleX._drawGeo);
-    scene.push(this._scaleY._drawGeo);
-    scene.push(this._scaleZ._drawGeo);
-    scene.push(this._scaleW._drawGeo);
-
-    return scene;
+    return GizmoInteraction.addGizmoToScene(this, scene);
   }
 
   render() {
-    this._updateMatrices();
-
-    var type = this._isEditing && this._selected ? this._selected._type : this._activatedType;
-
-    if (type & GizmoData.ROT_W) this._drawGizmo(this._rotW);
-
-    if (type & GizmoData.TRANS_X) this._drawGizmo(this._transX);
-    if (type & GizmoData.TRANS_Y) this._drawGizmo(this._transY);
-    if (type & GizmoData.TRANS_Z) this._drawGizmo(this._transZ);
-
-    if (type & GizmoData.PLANE_X) this._drawGizmo(this._planeX);
-    if (type & GizmoData.PLANE_Y) this._drawGizmo(this._planeY);
-    if (type & GizmoData.PLANE_Z) this._drawGizmo(this._planeZ);
-
-    if (type & GizmoData.ROT_X) this._drawGizmo(this._rotX);
-    if (type & GizmoData.ROT_Y) this._drawGizmo(this._rotY);
-    if (type & GizmoData.ROT_Z) this._drawGizmo(this._rotZ);
-
-    if (type & GizmoData.SCALE_X) this._drawGizmo(this._scaleX);
-    if (type & GizmoData.SCALE_Y) this._drawGizmo(this._scaleY);
-    if (type & GizmoData.SCALE_Z) this._drawGizmo(this._scaleZ);
-    if (type & GizmoData.SCALE_W) this._drawGizmo(this._scaleW);
-
-    if (this._isEditing) this._lineHelper.render(this._main);
+    return GizmoInteraction.render(this);
   }
 
   onMouseOver() {
-    if (this._isEditing) {
-      var type = this._selected._type;
-      if (type & GizmoData.ROT_XYZ) this._updateRotateEdit();
-      else if (type & GizmoData.TRANS_XYZ) this._updateTranslateEdit();
-      else if (type & GizmoData.PLANE_XYZ) this._updatePlaneEdit();
-      else if (type & GizmoData.SCALE_XYZW) this._updateScaleEdit();
-
-      return true;
-    }
-
-    var main = this._main;
-    var picking = main.getPicking();
-    var mx = main._mouseX;
-    var my = main._mouseY;
-    var pickables = this._pickables;
-    picking.intersectionMouseMeshes(pickables, mx, my);
-
-    if (this._selected) this._selected._isSelected = false;
-    var geo = picking.getMesh();
-    if (!geo) {
-      this._selected = null;
-      return false;
-    }
-
-    this._selected = geo._gizmo;
-    this._selected._isSelected = true;
-    vec3.copy(this._selected._lastInter, picking.getIntersectionPoint());
-    return true;
+    return GizmoInteraction.onMouseOver(this);
   }
 
   onMouseDown() {
-    var sel = this._selected;
-    if (!sel) return false;
-
-    this._isEditing = true;
-    var type = sel._type;
-    this._saveEditMatrices();
-
-    if (type & GizmoData.ROT_XYZ) this._startRotateEdit();
-    else if (type & GizmoData.TRANS_XYZ) this._startTranslateEdit();
-    else if (type & GizmoData.PLANE_XYZ) this._startPlaneEdit();
-    else if (type & GizmoData.SCALE_XYZW) this._startScaleEdit();
-
-    return true;
+    return GizmoInteraction.onMouseDown(this);
   }
 
   onMouseUp() {
-    this._isEditing = false;
+    return GizmoInteraction.onMouseUp(this);
   }
 
 }

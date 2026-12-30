@@ -69,6 +69,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   MeshResolution characterization (partial-subdivision mapping modes,
   detail-vector analysis/synthesis, lower/higher round-trip drift < 1e-6)
   brings it to 555 tests.
+  Gizmo facade characterization (ctor state, mouse dispatch order,
+  argument-ignoring quirks in _createCircle/_computeCenterGizmo)
+  brings it to 562 tests.
 
 ### Added
 

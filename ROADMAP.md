@@ -65,7 +65,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 555 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 562 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -129,7 +129,8 @@
       CameraControl 140 + CameraAnim 127 + CameraData 47) под тестами
       (`test/camera.test.mjs`, 23 теста): матрицы, project/unproject,
       три режима вращения, пивот, анимации с захваченными фейк-таймерами.
-- [x] Декомпозиция Gizmo.js (775 → фасад 360 + GizmoEdit 297 +
+- [x] Декомпозиция Gizmo.js (775 → фасад 260 + GizmoInteraction 110 +
+      GizmoEdit 297 +
       GizmoBuild 126 + GizmoFrames 93 + GizmoData 76) под тестами
       (`test/gizmo.test.mjs`): фейковый GL/камера, identity-проекция
       даёт точные числа drag-сессий.

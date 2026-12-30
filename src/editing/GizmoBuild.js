@@ -123,4 +123,30 @@ function initScale(gizmo) {
   createCircle(gizmo, gizmo._scaleW, Math.PI * 2, GizmoData.COLOR_SW, GizmoData.SCALE_RADIUS, 2.0);
 }
 
-export default { setActivatedType, initPickables, createArrow, createPlane, initTranslate, createCircle, initRotate, createCube, initScale };
+function initEditors(gizmo) {
+  // trans arrow 1 dim
+  gizmo._transX = GizmoData.createGizmo(GizmoData.TRANS_X, 0);
+  gizmo._transY = GizmoData.createGizmo(GizmoData.TRANS_Y, 1);
+  gizmo._transZ = GizmoData.createGizmo(GizmoData.TRANS_Z, 2);
+
+  // trans plane 2 dim
+  gizmo._planeX = GizmoData.createGizmo(GizmoData.PLANE_X, 0);
+  gizmo._planeY = GizmoData.createGizmo(GizmoData.PLANE_Y, 1);
+  gizmo._planeZ = GizmoData.createGizmo(GizmoData.PLANE_Z, 2);
+
+  // scale cube 1 dim
+  gizmo._scaleX = GizmoData.createGizmo(GizmoData.SCALE_X, 0);
+  gizmo._scaleY = GizmoData.createGizmo(GizmoData.SCALE_Y, 1);
+  gizmo._scaleZ = GizmoData.createGizmo(GizmoData.SCALE_Z, 2);
+  // scale cube 3 dim
+  gizmo._scaleW = GizmoData.createGizmo(GizmoData.SCALE_W);
+
+  // rot arc 1 dim
+  gizmo._rotX = GizmoData.createGizmo(GizmoData.ROT_X, 0);
+  gizmo._rotY = GizmoData.createGizmo(GizmoData.ROT_Y, 1);
+  gizmo._rotZ = GizmoData.createGizmo(GizmoData.ROT_Z, 2);
+  // full arc display
+  gizmo._rotW = GizmoData.createGizmo(GizmoData.ROT_W);
+}
+
+export default { setActivatedType, initPickables, createArrow, createPlane, initTranslate, createCircle, initRotate, createCube, initScale, initEditors };
