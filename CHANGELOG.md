@@ -22,6 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Playwright config accepts `PLAYWRIGHT_CHROMIUM_EXECUTABLE`, so e2e can run
+  against a custom/system Chromium (e.g. `@sparticuz/chromium`) where
+  `playwright install` cannot download browsers. All 3 e2e specs pass
+  locally (headless SwiftShader WebGL2).
 - Open Sans (400/600) is now vendored locally (`app/fonts/` +
   `app/css/fonts.css`, from `@fontsource/open-sans`, OFL) instead of
   loading from Google Fonts in all three page templates; the CSP meta
