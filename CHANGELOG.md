@@ -66,6 +66,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   VertexCache characterization (Tipsy permutations pinned exactly,
   pre-transform first-use remap, UV lockstep, NaN empty scores)
   brings it to 539 tests.
+  MeshResolution characterization (partial-subdivision mapping modes,
+  detail-vector analysis/synthesis, lower/higher round-trip drift < 1e-6)
+  brings it to 555 tests.
 
 ### Added
 

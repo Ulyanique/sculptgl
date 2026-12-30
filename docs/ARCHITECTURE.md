@@ -68,7 +68,8 @@ wireframe/синхронизация треугольников — `MeshDynamic
 (коллапс/флип рёбер) + `DecimationDelete.js` (компакция) +
 `DecimationData.js` (синглтон DecData); сабдивизия разложена аналогично:
 `Subdivision.js` (драйвер) + `SubdivisionSplit.js` (детект/сплит рёбер) +
-`SubdivisionFill.js` (заделка трещин) + `SubdivisionData.js` (синглтон SubData)), `multiresolution/MeshResolution.js` (пирамида уровней поддавливания;
+`SubdivisionFill.js` (заделка трещин) + `SubdivisionData.js` (синглтон SubData)), `multiresolution/MeshResolution.js` (фасад; перенос между уровнями —
+`MeshResolutionTransfer.js`, detail-векторы — `MeshResolutionDetails.js`;
 `Multimesh.js` управляет стопкой мешей).
 
 Инициализация (`mesh.init()`):
