@@ -102,8 +102,9 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 - `src/mesh/MeshOctree.js` — построение/инкрементальное обновление
   октаэдра, `computeAabb`, сбор граней по лучу/сфере (`intersectRay`,
   `intersectSphere`), балансировка листьев.
-- `src/mesh/MeshDrawArrays.js` — неиндексированные (soup) буферы атрибутов
-  для рендера: позиции/нормали/цвета/материалы и UV по треугольникам.
+- `src/mesh/MeshDrawArrays.js` — фасад (setAlreadyDrawArrays + реэкспорт):
+  `MeshDrawArraysUpdate.js` — неиндексированные (soup) позиции/нормали/
+  цвета/материалы по треугольникам; `MeshDrawArraysTexCoord.js` — UV-soup.
 - `src/mesh/MeshWireframe.js` — фасад-реэкспорт: `MeshEdgesInit.js`
   (`initEdges`: face→edge id и счётчики инцидентности) и
   `MeshWireframeLines.js` (индексные буферы wireframe в обоих режимах —
