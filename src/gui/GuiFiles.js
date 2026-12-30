@@ -208,7 +208,9 @@ class GuiFiles {
           saveAs(blob, 'yourMesh.zip');
         });
       });
-    }, onerror);
+    }, function (err) {
+      console.error(err);
+    });
   }
 
   ////////////////

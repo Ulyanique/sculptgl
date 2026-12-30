@@ -94,6 +94,18 @@ export default [
     }
   },
   {
+    // Files tightened individually (zero warnings under the src/ rules):
+    // promote them to errors so regressions fail the lint step.
+    files: ['src/gui/GuiFiles.js'],
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'error',
+      'no-redeclare': 'error',
+      'no-empty': 'error',
+      eqeqeq: 'error'
+    }
+  },
+  {
     // webpack.config.js is CommonJS.
     files: ['webpack.config.js'],
     languageOptions: {
