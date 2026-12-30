@@ -234,6 +234,8 @@ OctreeQuery 99 (общий STACK и child-конструктор — runtime-ц�
 GeometryPlane 62 + GeometryScreen 31 (IIFE-scratch стал модульным).
 Masking (361) — фасад 106 + MaskingOps 108 + MaskingExtract 225
 (paint/blur/sharpen/clear/invert; extract-зеркало/мосты/слои).
+Primitives (350) — фасад 83 + PrimitivesBasic 123 + PrimitivesRound 167
+(генераторы массивов; фасад — createMesh-сборка и обёртки).
 SculptBase (445) — фасад 174 + SculptBaseMath 166 + SculptBaseFlow 136 +
 SculptBaseDynTopo 82 (все вызовы, включая полиморфный stroke(),
 диспетчеризуются через инстанс инструмента). Remesh (481) —

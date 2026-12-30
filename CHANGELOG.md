@@ -53,7 +53,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   state patterns, extract mirroring/bridges/capacity truncation)
   brings it to 395 tests; ImportPLY characterization (ascii/binary
   divergences, binary-skip offset poisoning, malformed-header
-  throws) brings it to 421 tests.
+  throws) brings it to 421 tests; Primitives characterization
+  (generator counts/sets/faces, cube UV zero-tail, singular-cap
+  degeneracies) brings it to 447 tests.
 
 ### Added
 

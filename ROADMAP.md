@@ -62,7 +62,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 421 тест), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 447 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
@@ -88,6 +88,11 @@
       ascii/binary (нулевой хвост vs truncate граней), /255-скейлинг
       целочисленных типов при нетронутых float, отравление offsetOctet
       в бинарном skip элементов, TypeError/RangeError на битых шапках.
+- [x] Декомпозиция Primitives.js (350 → фасад 83 + PrimitivesBasic 123 +
+      PrimitivesRound 167) под тестами (`test/primitives.test.mjs`):
+      post-init массивы генераторов, нулевой хвост вершин куба после
+      UV-расширения, вырождение both-singular цилиндра, partial-torus
+      крышки, res2=res1.
 - [x] Декомпозиция Geometry.js (375 → фасад 77 + GeometryRayTri 294 +
       GeometryPlane 62 + GeometryScreen 31) под расширенными тестами
       (`test/geometry.test.mjs`): все 7 зон Эриксона, эпсилон-поведение
