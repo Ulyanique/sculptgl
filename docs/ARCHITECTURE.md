@@ -104,9 +104,10 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   `intersectSphere`), балансировка листьев.
 - `src/mesh/MeshDrawArrays.js` — неиндексированные (soup) буферы атрибутов
   для рендера: позиции/нормали/цвета/материалы и UV по треугольникам.
-- `src/mesh/MeshWireframe.js` — рёбра меша (`initEdges`: face→edge id и
-  счётчики инцидентности) и индексные буферы wireframe в обоих режимах
-  (indexed и draw-arrays) с кешем по длине.
+- `src/mesh/MeshWireframe.js` — фасад-реэкспорт: `MeshEdgesInit.js`
+  (`initEdges`: face→edge id и счётчики инцидентности) и
+  `MeshWireframeLines.js` (индексные буферы wireframe в обоих режимах —
+  indexed и draw-arrays — с кешем по длине).
 - `src/mesh/MeshDuplicates.js` — синхронизация дубликатов вершин
   UV-швов с оригиналами (геометрия целиком или только цвета/материалы).
 - `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов:

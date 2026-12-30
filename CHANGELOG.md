@@ -75,6 +75,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Multimesh characterization (level stack ops, navigation guards,
   low-render index rules, RENDER_HINT dispatch matrix)
   brings it to 584 tests.
+  MeshWireframe characterization (face->edge ids pinned, 255-clamped
+  use counts, stale wireframe cache, draw-arrays corner indices)
+  brings it to 595 tests.
 
 ### Added
 
