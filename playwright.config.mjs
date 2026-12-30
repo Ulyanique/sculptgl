@@ -12,6 +12,10 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:8080',
     viewport: { width: 1280, height: 720 },
     launchOptions: {
+      // Override with PLAYWRIGHT_CHROMIUM_EXECUTABLE to run against a
+      // system/custom Chromium (e.g. @sparticuz/chromium in sandboxes
+      // where `playwright install` cannot download browsers).
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
       args: [
         '--use-angle=swiftshader',
         '--enable-unsafe-swiftshader'

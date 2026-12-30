@@ -17,8 +17,9 @@
 - [ ] Включить CI: добавить `.github/workflows/ci.yml` (YAML готов в PR #1;
       нужен `workflows` permission у GitHub-подключения или ручное добавление
       файла) — build×lint×unit×e2e×standalone на матрице Node.
-- [ ] Первый реальный прогон `test:e2e` в CI (`playwright install chromium`
-      в песочнице недоступен, локально спек только листится).
+- [x] Первый реальный прогон `test:e2e`: все 3 спека зелёные локально
+      (SwiftShader, кастомный Chromium через `PLAYWRIGHT_CHROMIUM_EXECUTABLE`
+      из @sparticuz/chromium). В CI прогон — после включения CI.
 - [ ] Проверить `npm run standalone` (упаковка Electron x64) на обычной
       машине — в песочнице CDN Electron закрыт. Частично: найден и исправлен
       баг API @electron/packager v20 (`{ packager }` вместо функции);
