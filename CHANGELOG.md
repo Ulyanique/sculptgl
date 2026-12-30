@@ -87,6 +87,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   integrity repair, length-mismatch early return) brings it to 623 tests.
   MeshDuplicates gap characterization (two-duplicate vertex mirroring,
   full colors-only sync, mixed partial lists) brings it to 628 tests.
+  GuiRendering characterization (menu construction, shader handlers with
+  the UV warning quirk, per-shader visibility matrix, UV/matcap file
+  imports, wireframe key) brings it to 646 tests.
 
 ### Added
 

@@ -116,6 +116,12 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
 - `src/mesh/MeshTexCoords.js` — инициализация UV-данных из OBJ-массивов
   (детект дубликатов швов — `MeshTexCoordsDetect.js`):
   дубликаты швов, ремаппинг facesTexCoord, починка битых UV-индексов.
+- `src/gui/GuiRendering.js` — фасад панели Rendering (состояние +
+  тонкие делегаты): `GuiRenderingBuild.js` — построение меню yagui,
+  `GuiRenderingHandlers.js` — обработчики смены шейдера/маткапа/
+  окружения/экспозиции/прозрачности, `GuiRenderingFiles.js` — импорт
+  UV-текстуры и маткапов, `GuiRenderingSync.js` — синхронизация
+  контролов с текущей сеткой и правила видимости по типу шейдера.
 - `src/mesh/MeshInit.js` — init-пайплайн: цвета/материалы по умолчанию,
   аллокация массивов (UV-ветка с расширением до nbTexCoords),
   триангуляция для рендера (`initRenderTriangles`/`facesToTriangles`).
