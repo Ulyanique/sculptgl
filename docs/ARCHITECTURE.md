@@ -93,8 +93,10 @@ updateGeometry: updateFacesAabbAndNormal → updateVerticesNormal → updateOctr
   (`expandsVertices/Faces`), `getVerticesFromFaces`,
   `getFacesFromVertices` (typed- и array-представления колец);
   `src/mesh/MeshNormals.js` — нормали вершин, AABB/центры граней.
-- `src/mesh/VertexCacheOptimize.js` — `computeCacheScore` (ACMR/ACTVR)
-  и Tipsy post/pre-transform оптимизация.
+- `src/mesh/VertexCacheOptimize.js` — фасад-реэкспорт трёх модулей:
+  `VertexCacheScore.js` (`computeCacheScore`, ACMR/ACTVR),
+  `VertexCachePost.js` (Tipsy post-transform перестановка граней),
+  `VertexCachePre.js` (pre-transform компакция/ремап вершин).
 - `src/mesh/MeshOctree.js` — построение/инкрементальное обновление
   октаэдра, `computeAabb`, сбор граней по лучу/сфере (`intersectRay`,
   `intersectSphere`), балансировка листьев.

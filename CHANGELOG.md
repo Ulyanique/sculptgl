@@ -63,6 +63,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   MeshDynamic characterization (quad→triangle conversion, JS-array
   rings, on-edge quirks, wireframe allocation, resize hysteresis)
   brings it to 525 tests.
+  VertexCache characterization (Tipsy permutations pinned exactly,
+  pre-transform first-use remap, UV lockstep, NaN empty scores)
+  brings it to 539 tests.
 
 ### Added
 
