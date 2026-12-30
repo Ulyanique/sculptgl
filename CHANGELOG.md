@@ -46,7 +46,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   dispatch order, laplacian smoothing rules, dynamic-topology
   routing, mask filters) brings it to 312 tests; extended Geometry
   characterization (Ericson zones, ray-cast epsilon behavior,
-  plane/line quirks) brings it to 336 tests.
+  plane/line quirks) brings it to 336 tests; OctreeCell
+  characterization (center routing, build invariants, query
+  boundary semantics, pruning) brings it to 359 tests.
 
 ### Added
 
@@ -139,6 +141,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The test loader now resolves the full Scene/Gui module graph under
   Node (yagui/sketchfab/zip/file-saver stubs); modules receive the
   app instance explicitly and dispatch back through the facade.
+- `OctreeCell.js` decomposed (378 → 107-line facade plus
+  `OctreeBuild.js`, `OctreeQuery.js`, `OctreeMutate.js`); covered by
+  new characterization tests (`test/octreecell.test.mjs`). The shared
+  traversal `STACK` and child construction stay on the facade
+  (runtime-only import cycle from the build module).
 - `Geometry.js` decomposed (375 → 77-line namespace facade plus
   `GeometryRayTri.js`, `GeometryPlane.js`, `GeometryScreen.js`);
   characterization in `test/geometry.test.mjs` extended with all
