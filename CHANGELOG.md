@@ -17,6 +17,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Missing translation keys (`remesh*MC`, `sceneDelete`, …) in 6 locales,
   which silently fell back to English.
 
+### Changed
+
+- Open Sans (400/600) is now vendored locally (`app/fonts/` +
+  `app/css/fonts.css`, from `@fontsource/open-sans`, OFL) instead of
+  loading from Google Fonts in all three page templates; the CSP meta
+  policies no longer allow `fonts.googleapis.com` / `fonts.gstatic.com`.
+  The app now runs fully offline, including under the Electron shell.
+
 ### Added
 
 - Full project documentation: `docs/ARCHITECTURE.md` (module map, render and
