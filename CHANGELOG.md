@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Zip export passed the bare global `onerror` (null in the browser) as the
+  zip.js error callback; it now passes a real handler that logs the error
+  (`src/gui/GuiFiles.js`, covered by `test/guifiles.test.mjs`).
 - Build on Node ≥ 17 (OpenSSL 3): webpack upgraded and switched to
   `xxhash64` hashing (`ERR_OSSL_EVP_UNSUPPORTED` previously broke every build).
 - STL importer crashed on files shorter than the 84-byte binary preamble;
@@ -106,6 +109,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with stubbed remesher, R-key) brings it to 701 tests.
   Import size limit (256 MiB cap in SculptGLFiles.readFile with localized
   alert, checked before any FileReader read) brings it to 712 tests.
+  GuiFiles zip-save fix (bare `onerror` global replaced with a real error
+  handler; that file tightened to error-level ESLint) brings it to
+  714 tests.
 
 ### Added
 

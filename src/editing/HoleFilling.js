@@ -70,15 +70,10 @@ var advancingFrontMesh = function (mesh, firstEdge, newTris, newVerts, newColors
   var vAr = mesh.getVertices();
   var cAr = mesh.getColors();
   var mAr = mesh.getMaterials();
-  // var current = firstEdge;
-  // var count = 1;
-  // while (current.next !== firstEdge) {
-  //   current = current.next;
-  //   count++;
-  // }
-  // console.log(count)
-
-  // TODO : stupid naive hole filling for now
+  // Simple fan fill: a single centroid vertex (average of the
+  // boundary positions/colors/materials) connected to every border
+  // edge. Despite the name, no real advancing-front triangulation
+  // is implemented; quality depends on the hole shape.
   var last = mesh.getNbVertices() + newVerts.length / 3;
   var current = firstEdge;
   var avx = 0.0;

@@ -35,8 +35,8 @@ class StateDynamic {
     mesh.setNbVertices(this._nbVerticesState);
     mesh.setNbFaces(this._nbFacesState);
 
-    mesh.updateTopology( /*this._idFaceState, this._idVertState*/ ); // TODO local update ?
-    mesh.updateGeometry( /*this._idFaceState, this._idVertState*/ ); // TODO local update ?
+    mesh.updateTopology(); // full rebuild: counts were restored, local update not implemented
+    mesh.updateGeometry();
     mesh.updateDuplicateColorsAndMaterials();
     mesh.updateDrawArrays();
     mesh.updateColorBuffer();

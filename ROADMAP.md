@@ -37,7 +37,7 @@
 
 ### Поддерживаемость
 
-- [ ] Разделить `src/mesh/Mesh.js` — начато: выделены `MeshRingsInit`,
+- [x] Разделение `src/mesh/Mesh.js` завершено: выделены `MeshRingsInit`,
       `MeshNeighborhoodQuery`, `MeshNormals`, `VertexCacheOptimize`
       (Tipsy) и `MeshOctree`
       (октаэдр), `MeshDrawArrays` (DA-буферы), `MeshWireframe`
@@ -47,9 +47,14 @@
       и `MeshCopy` (copyData/optimize), 2347→787 строк. Mesh — преимущественно
       фасад; Decimation, Subdivision, Picking и Gizmo уже разложены
       (см. «Готово»).
-- [ ] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
-      почистить или завести issues.
-- [ ] По мере касания файлов ужесточать ESLint в `src/` (сейчас warn-only).
+- [x] TODO-шлейф: `HoleFilling.js`, `StateDynamic.js`, `Remesh.js` —
+      почистить или завести issues. Готово: в Remesh.js TODO не было;
+      в HoleFilling/StateDynamic TODO-комментарии переписаны в точные
+      описания текущего поведения (сами оптимизации — настоящий
+      advancing-front и local-update — остаются отдельными задачами).
+- [ ] По мере касания файлов ужесточать ESLint в `src/` (сейчас warn-only). Первый файл ужесточён до error-уровня:
+      `src/gui/GuiFiles.js` (заодно исправлен баг `onerror` → реальный
+      обработчик ошибок zip).
 
 ### UX и доступность
 
@@ -71,7 +76,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 712 тестов), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 714 тестов), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).
