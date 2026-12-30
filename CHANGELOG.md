@@ -17,6 +17,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Covered by `test/remeshworker.test.mjs` (bit-identical results vs the
   synchronous path) and a live browser probe (worker chunk loads and
   completes a remesh started from the R-key shortcut).
+- Locales now load lazily: English stays bundled as the fallback and
+  the other nine languages are separate webpack chunks fetched on
+  demand (`GuiTR.loadLanguage`). `Scene.start` waits for the selected
+  locale before building the GUI (first paint already localized);
+  switching language in the menu loads the chunk before rebuilding.
+  A failed chunk load degrades to English UI without errors.
+  Covered by `test/guitr.test.mjs` and a browser probe (default load
+  fetches no locale chunks; `?language=russian` fetches exactly one
+  and renders Russian; blocked chunk → English fallback, no page
+  errors).
 
 ## [1.0.0] - 2026-12-29
 

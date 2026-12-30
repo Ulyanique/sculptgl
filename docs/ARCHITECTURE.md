@@ -209,9 +209,12 @@ Sketchfab/Materialise/Sculpteo (XHR + zip.js воркеры из `app/worker/`).
 yagui (вендорнут в `lib/yagui/`, патч под CSP в Topbar). Панели:
 `GuiMain`-контейнер собирает GuiFiles/GuiScene/GuiBackground/
 GuiCamera/GuiRendering/GuiSculpting(+Tools)/GuiTopology/GuiMesh/
-GuiStates/GuiTablet. Локали — `src/gui/tr/*.js` (10 языков), `GuiTR`
-сегодня импортирует все статически (~84 КБ исходников в бандле;
-ленивая загрузка — в ROADMAP). Паритет ключей между локалями форсится
+GuiStates/GuiTablet. Локали — `src/gui/tr/*.js` (10 языков): английский бандлится всегда
+(фолбэк), остальные грузятся лениво отдельными webpack-чанками
+(`GuiTR.loadLanguage`/`ensureSelected`; `TR()` синхронно отдаёт
+английский, пока выбранная локаль не загружена). `Scene.start`
+ждёт локаль перед `initGui`, смена языка в `GuiConfig` грузит чанк
+перед перестройкой GUI. Паритет ключей между локалями форсится
 unit-тестом.
 
 ## Ресурсы и ленивая загрузка

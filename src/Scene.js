@@ -14,6 +14,7 @@
 import getOptionsURL from 'misc/getOptionsURL';
 import SculptManager from 'editing/SculptManager';
 import Gui from 'gui/Gui';
+import TR from 'gui/GuiTR';
 import Camera from 'math3d/Camera';
 import Picking from 'math3d/Picking';
 import Background from 'drawables/Background';
@@ -98,6 +99,19 @@ class Scene {
     this.initGrid();
 
     this.initLazyTextures();
+    if (TR.isLoaded(TR.select)) {
+      this.initGuiAndScene();
+    } else {
+      // Selected locale loads lazily (see GuiTR): build the GUI
+      // once it arrives so first paint is already localized. On
+      // load failure ensureSelected still resolves and TR falls
+      // back to english strings.
+      var self = this;
+      TR.ensureSelected().then(function () { self.initGuiAndScene(); });
+    }
+  }
+
+  initGuiAndScene() {
     this._gui.initGui();
     this.onCanvasResize();
 

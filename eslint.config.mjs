@@ -25,7 +25,7 @@ const nodeGlobals = readonly([
   'clearInterval', 'Buffer', '__dirname', '__filename', 'require', 'module',
   'exports', 'URL', 'TextEncoder', 'TextDecoder', 'Blob', 'ArrayBuffer',
   'Uint8Array', 'Uint16Array', 'Uint32Array', 'DataView', 'Event',
-  'EventTarget', 'window', 'document', 'queueMicrotask'
+  'EventTarget', 'window', 'document', 'queueMicrotask', 'setImmediate'
 ]);
 
 export default [
