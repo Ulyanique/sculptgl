@@ -27,6 +27,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   fetches no locale chunks; `?language=russian` fetches exactly one
   and renders Russian; blocked chunk → English fallback, no page
   errors).
+- Added a render frame profiler (`src/render/FrameProfiler.js`): open
+  the app with `?profile` for a HUD chip (cadence fps + per-pass ms for
+  matrices/contour/opaque/transparent/contour-composite/merge/FXAA/
+  gizmo) and `window.__frameProfiler.snapshot()` for scripts. Passes
+  are measured with GPU timer queries when
+  `EXT_disjoint_timer_query_webgl2` is available (marked `*` in the
+  HUD), falling back to CPU submit times; disabled by default at
+  negligible overhead. Baseline findings (SwiftShader software GL,
+  800×600): JS submit stays ≤2.3 ms even at 328k triangles (no CPU
+  bottleneck to fix); GPU time is dominated by the opaque pass
+  (scales with geometry), the contour flat re-render (~half of
+  opaque), and constant fullscreen merge/FXAA/contour-composite
+  passes. Covered by `test/frameprofiler.test.mjs` and a browser
+  probe across mesh sizes with/without the contour pass.
 
 ## [1.0.0] - 2026-12-29
 

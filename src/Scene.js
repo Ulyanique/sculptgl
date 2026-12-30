@@ -15,6 +15,7 @@ import getOptionsURL from 'misc/getOptionsURL';
 import SculptManager from 'editing/SculptManager';
 import Gui from 'gui/Gui';
 import TR from 'gui/GuiTR';
+import FrameProfiler from 'render/FrameProfiler';
 import Camera from 'math3d/Camera';
 import Picking from 'math3d/Picking';
 import Background from 'drawables/Background';
@@ -84,6 +85,7 @@ class Scene {
 
   start() {
     this.initWebGL();
+    FrameProfiler.enableFromUrl(this._gl);
     if (!this._gl)
       return;
 

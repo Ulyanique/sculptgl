@@ -17,11 +17,11 @@ const browserGlobals = readonly([
   'Uint8Array', 'Uint16Array', 'Uint32Array', 'Int8Array', 'Int16Array',
   'Int32Array', 'Float32Array', 'Float64Array', 'Uint8ClampedArray',
   'ArrayBuffer', 'DataView', 'TextDecoder', 'TextEncoder', 'URL',
-  'HTMLCanvasElement', 'WebGLRenderingContext', 'Date', 'Worker'
+  'HTMLCanvasElement', 'WebGLRenderingContext', 'Date', 'Worker', 'performance'
 ]);
 
 const nodeGlobals = readonly([
-  'console', 'process', 'setTimeout', 'clearTimeout', 'setInterval',
+  'console', 'process', 'performance', 'setTimeout', 'clearTimeout', 'setInterval',
   'clearInterval', 'Buffer', '__dirname', '__filename', 'require', 'module',
   'exports', 'URL', 'TextEncoder', 'TextDecoder', 'Blob', 'ArrayBuffer',
   'Uint8Array', 'Uint16Array', 'Uint32Array', 'DataView', 'Event',

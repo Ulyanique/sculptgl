@@ -42,7 +42,12 @@
       (`GuiTR.loadLanguage`); `Scene.start` ждёт выбранную локаль перед
       построением GUI, смена языка в меню грузит чанк перед перестройкой.
       Сбой загрузки чанка → английский UI без ошибок.
-- [ ] Профилирование рендера больших мешей и RTT-проходов (контур/FXAA).
+- [x] Профилирование рендера больших мешей и RTT-проходов (контур/FXAA):
+      добавлен FrameProfiler (`?profile` — HUD + `window.__frameProfiler`;
+      GPU timer queries с фолбэком на CPU). Baseline (SwiftShader, 800×600):
+      CPU-сабмит ≤2.3 мс даже на 328k tris (узкого места в JS нет);
+      GPU: opaque масштабируется с геометрией, contour ≈ ½ opaque,
+      contourComposite/merge/FXAA постоянны (~18/9/16 мс софтварно).
 
 ### Поддерживаемость
 
@@ -93,7 +98,7 @@
 
 - [x] Сборка на Node 22 (webpack 5.114, `xxhash64`), одна команда dev-запуска.
 - [x] Все зависимости подняты до последних мажоров, `npm audit` — 0 уязвимостей.
-- [x] Unit-тесты (`node:test`, 740 тест), ESLint, smoke-check, Playwright-спек.
+- [x] Unit-тесты (`node:test`, 749 тест), ESLint, smoke-check, Playwright-спек.
 - [x] i18n: паритеты ключей всех локалей форсятся тестом.
 - [x] hammerjs → Pointer Events (`TouchGestures`), полифилы удалены.
 - [x] Electron-standalone обновлён до Electron 45 (contextIsolation, упаковщик).

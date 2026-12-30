@@ -40,6 +40,14 @@ zip.js из `lib/` (экспорт архивов, воркеры). Целевы
 3. `_rttOpaque.render()` — FXAA поверх на экране.
 4. `SculptManager.postRender()` — оверлей gizmo/превью инструментов.
 
+Профилирование: `?profile` в URL включает `src/render/FrameProfiler.js`
+(HUD-чип внизу слева: fps-каденция + мс по зонам matrices/contour/
+opaque/transparent/contourComposite/merge/fxaa/gizmo/frame; `*`
+означает GPU-замер). Проходы меряются `EXT_disjoint_timer_query_webgl2`
+с неблокирующим ридбэком на следующем кадре и фолбэком на CPU-сабмит
+(`performance.now`) без расширения; в выключенном состоянии оверхед —
+несколько вызовов-функций на кадр. Снимок статы: `__frameProfiler.snapshot()`.
+
 Шейдеры (`src/render/shaders/`, 14 шт + GLSL-чанки в `glsl/`) — GLSL ES
 3.00: `ShaderBase.processShader()` инжектит `#version 300 es` и
 `layout(location = 0) out vec4 pc_fragColor;`, конверсия

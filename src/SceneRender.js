@@ -8,6 +8,7 @@ import { mat4 } from 'gl-matrix';
 import Enums from 'misc/Enums';
 import Mesh from 'mesh/Mesh';
 import ShaderLib from 'render/ShaderLib';
+import FrameProfiler from 'render/FrameProfiler';
 
 function renderSelectOverRtt(scene) {
   if (scene._requestRender())
@@ -29,10 +30,15 @@ function render(scene) {
 }
 
 function applyRender(scene) {
-  scene._preventRender = false;
-  scene.updateMatricesAndSort();
-
   var gl = scene._gl;
+  FrameProfiler.pollGpu();
+  FrameProfiler.frameTick();
+  var tFrame = FrameProfiler.begin(gl);
+  scene._preventRender = false;
+  var t0 = FrameProfiler.begin(gl);
+  scene.updateMatricesAndSort();
+  FrameProfiler.end(t0, 'matrices');
+
   if (!gl) return;
 
   if (scene._drawFullScene) scene._drawScene();
@@ -40,16 +46,23 @@ function applyRender(scene) {
   gl.disable(gl.DEPTH_TEST);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene._rttMerge.getFramebuffer());
+  t0 = FrameProfiler.begin(gl, true);
   scene._rttMerge.render(scene); // merge + decode
+  FrameProfiler.end(t0, 'merge');
 
   // render to screen
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
+  t0 = FrameProfiler.begin(gl, true);
   scene._rttOpaque.render(scene); // fxaa
+  FrameProfiler.end(t0, 'fxaa');
 
   gl.enable(gl.DEPTH_TEST);
 
+  t0 = FrameProfiler.begin(gl, true);
   scene._sculptManager.postRender(); // draw sculpting gizmo stuffs
+  FrameProfiler.end(t0, 'gizmo');
+  FrameProfiler.end(tFrame, 'frame');
 }
 
 function _drawScene(scene) {
@@ -62,6 +75,7 @@ function _drawScene(scene) {
   // CONTOUR 1/2
   ///////////////
   gl.disable(gl.DEPTH_TEST);
+  var t0 = FrameProfiler.begin(gl, true);
   var showContour = scene._selectMeshes.length > 0 && scene._showContour && ShaderLib[Enums.Shader.CONTOUR].color[3] > 0.0;
   if (showContour) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene._rttContour.getFramebuffer());
@@ -70,10 +84,12 @@ function _drawScene(scene) {
       sel[s].renderFlatColor(scene);
   }
   gl.enable(gl.DEPTH_TEST);
+  FrameProfiler.end(t0, 'contour');
 
   ///////////////
   // OPAQUE PASS
   ///////////////
+  t0 = FrameProfiler.begin(gl, true);
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene._rttOpaque.getFramebuffer());
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -90,10 +106,12 @@ function _drawScene(scene) {
 
   // background
   scene._background.render();
+  FrameProfiler.end(t0, 'opaque');
 
   ///////////////
   // TRANSPARENT PASS
   ///////////////
+  t0 = FrameProfiler.begin(gl, true);
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene._rttTransparent.getFramebuffer());
   gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -118,12 +136,15 @@ function _drawScene(scene) {
   }
 
   gl.disable(gl.CULL_FACE);
+  FrameProfiler.end(t0, 'transparent');
 
   ///////////////
   // CONTOUR 2/2
   ///////////////
   if (showContour) {
+    t0 = FrameProfiler.begin(gl, true);
     scene._rttContour.render(scene);
+    FrameProfiler.end(t0, 'contourComposite');
   }
 
   gl.depthMask(true);

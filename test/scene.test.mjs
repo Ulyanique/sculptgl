@@ -16,6 +16,7 @@ import Picking from '../src/math3d/Picking.js';
 import RenderData from '../src/mesh/RenderData.js';
 import Enums from '../src/misc/Enums.js';
 import Subdivision from '../src/editing/Subdivision.js';
+import FrameProfiler from '../src/render/FrameProfiler.js';
 
 const tetraOBJ = [
   'v 0 0 0', 'v 1 0 0', 'v 0 1 0', 'v 0 0 1',
@@ -580,6 +581,37 @@ describe('Scene render scheduling', () => {
     assert.deepEqual(
       glCalls.filter((c) => c[0] === 'bindFramebuffer').map((c) => c[2]),
       ['MERGE_FB', null]);
+  });
+  it('applyRender records FrameProfiler zones when enabled', () => {
+    const app = base();
+    delete app.render;
+    app._gl = proxyGl([]);
+    app._meshes = [];
+    app._grid = null;
+    app._meshPreview = null;
+    app._camera = { optimizeNearFar() {} };
+    app._showGrid = false;
+    app._showContour = false;
+    app._background = { render: () => {} };
+    app._rttMerge = { getFramebuffer: () => 'MERGE_FB', render: () => {} };
+    app._rttOpaque = { getFramebuffer: () => 'OPAQUE_FB', render: () => {} };
+    app._rttTransparent = { getFramebuffer: () => 'T_FB', render: () => {} };
+    app._rttContour = { getFramebuffer: () => 'C_FB', render: () => {} };
+    app._sculptManager = { postRender: () => {}, addSculptToScene() {} };
+
+    FrameProfiler.enabled = true;
+    FrameProfiler.reset();
+    try {
+      app._drawFullScene = true;
+      app.applyRender();
+      const zones = FrameProfiler.snapshot().zones;
+      for (const z of ['frame', 'matrices', 'contour', 'opaque', 'transparent', 'merge', 'fxaa', 'gizmo'])
+        assert.equal(zones[z].count, 1, z);
+      assert.equal(zones.contourComposite, undefined); // contour off: no composite zone
+    } finally {
+      FrameProfiler.enabled = false;
+      FrameProfiler.reset();
+    }
   });
 });
 
